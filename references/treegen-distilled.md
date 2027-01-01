@@ -19,7 +19,7 @@ Verified 2026-12-30 with Blender 5.2.2 LTS, Node 24.14, Windows 11.
   `Japanese Cherry`, …), 10 hand-tuned tutorial recipes, 2 Oak sample recipes and a plant library.
 - Reach for it whenever a scene needs believable trees/foliage of a real species — hero or background —
   instead of hand-rolling leaf-card generators from primitives. Keep procedural card generators (see the
-  Kiyomizu-dera notes) for art-directed one-off silhouettes, tiny budgets, or when the
+  Kiyomizu-dera and Windpost notes) for art-directed one-off silhouettes, tiny budgets, or when the
   pipeline must stay 100% script-generated with no external kit.
 - Also inside Studio: Draw branches (picture matching), materials/leaf shapes, LOD + impostors, skeletal
   wind, 2D sprites, grass/terrain planting, scene designer.

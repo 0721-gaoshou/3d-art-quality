@@ -28,6 +28,7 @@ Who made what this skill draws on, and what each inspired here. Licenses are in 
 | [capybala18](https://github.com/capybala18) | capybala-bpy-skill (MIT) | Headless bpy path resolution, scene package split, modification-location table, naming prefixes, component/semantic assembly checks, multi-`.blend` asset library. |
 | [ProfRino](https://github.com/ProfRino) | Blender-MCP-Assembly-Skill (no license — ideas only) | Connection map before code, `size=2` cubes, bmesh directional beams, bounds/overlap verification, finalize/audit. |
 | [grapeot](https://github.com/grapeot) | gpt_3d_skill (no license — ideas only) | Deterministic headless runs and log inspection, pack-all, structured collections, watertight curved terminations, multi-angle cameras, reference-sheet character workflow, rigging evidence tiers. |
+| 未知（作者不明） | Windpost (local reference project, not redistributed) | A local reference project this skill was distilled from: pipeline stages, character build scripts, bake/verify receipts, URP shaders, QA docs — cited, not redistributed. |
 
 ## Downloaded and read
 
@@ -67,5 +68,5 @@ If one of them is needed later, fetch individual raw files or use the GitHub API
 - Keep the source URL, license and commit in this file whenever a rule is added from an external repository.
 - Do not paste unlicensed repository text or code into this skill. Distill the idea and rewrite it.
 - MIT content may be reused with attribution; keep the copyright/license notice when substantial portions are copied.
-- Project-specific local references are cited only as local implementations, not redistributed here.
+- Project-specific references (Windpost, forest cabin) are cited as local reference implementations, not redistributed here.
 - Reference projects are not stored in this repository: `scripts/fetch-references.mjs` downloads them from upstream at the pinned commits into `references/<name>/` on first run, next to each `INDEX.md`.
