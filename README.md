@@ -12,13 +12,80 @@
 
 ![核心逻辑：建模不渲染 → 打分迭代 → 完工全力渲染](assets/core-loop.png)
 
-1. **建模阶段不渲染**（效率优先）：只用数据与视口级检查——面数/边界、法线/UV、材质槽、headless 断言、线框/实体截图；不启动 Cycles/Eevee/Three.js 渲染。
-2. **建好打分 0–10**：按轮廓比例、几何细节、材质/UV、光照就绪、导出就绪打分，并写清具体缺陷（哪里、什么问题），不写空泛结论。
-3. **< 8 分 → 自动迭代**：给出模型优化建议 + **联网搜索**（技法、参考、参数范围、常见坑），把「建议 + 搜索结论」当成下一轮提示词，自动回到建模；无需人工干预，除非特殊情况（缺资产/凭据、破坏性或花钱的选择、需求不明）。
-4. **≥ 8 分 → 停止循环**，等待下一轮需求；保留循环日志（轮次、分数、主要缺陷、改了什么、搜了什么）。
-5. **工程完工 → 单独输出「全力渲染提升画质」提示词**：按工程定制物理水体反射、光晕/雾气/丁达尔光柱、贴图材质、HDRI/光线、相机与后期等，写清场景路径、相机、分辨率/采样、要开的特效与验收标准，交给渲染阶段执行——建模循环里不悄悄切到渲染。
+1. **先定路线，再写代码（路线卡）**：开工前提示词里写清「路线卡」——按最小构成单位拆分（哪些部件独立、哪些合并及理由）、所有位置由尺寸计算、门窗等开口真正留空、故意穿插要申报距离、每个部件走直接建模还是布料模拟、每轮要交什么证据。路线一经确认，本轮**不得偷偷降级**成最省事的做法（一个 Cube 当整栋房子、一个圆锥当裙子、靠修改器假装细节）。需要换路线必须在循环日志写明理由并写进下一轮提示词。
+2. **建模阶段不渲染**（效率优先）：只用数据与视口级检查——面数/边界、法线/UV、材质槽、headless 断言、线框/实体截图；不启动 Cycles/Eevee/Three.js 渲染。每轮交**证据包**：物体列表/层级与每物体面数、总顶点/三角面/材质数、重复顶点/重叠面/法线、穿模与 AABB/三角面相交报告（故意插入逐条列出距离）、线框与正/背/内部实体截图、`.blend` 大小；布料路线另附参数表、冻结帧、钉固组、穿透数、腰/摆半径、褶皱数、模拟前/中/冻结帧。
+3. **建好打分 0–10**：按轮廓比例、**结构可编辑性**、几何细节、**连接完整性（穿模/重叠/缺口/法线）**、材质/UV、光照就绪、导出就绪七项打分，写清具体缺陷（哪里、什么问题、实测值）。任何捷径硬伤（单个图元冒充多部件结构、门窗贴在实心墙上、圆锥当裙子交付、残留动态修改器/碰撞体、未申报的大面积穿插、缺证据）总分**封顶 6 分**并列为第一缺陷。
+4. **< 8 分 → 自动迭代**：每轮按固定格式写「下一轮提示词」——上轮分数、沿用路线卡、本轮必修（部件/位置/问题/改成什么/目标数值）、禁止捷径、联网搜索结论（技法、参考、参数范围、常见坑）——自动回到建模；改生成脚本而不是手改场景，清理后重建、出证据包、重打分。同一缺陷连续两轮没改善或分数持平，就换方法而不是继续微调参数；无需人工干预，除非特殊情况（缺资产/凭据、破坏性或花钱的选择、需求不明）。审美类判断记为「待人工确认」，不在 8 分以下卡住循环。
+5. **≥ 8 分 → 停止循环**，等待下一轮需求；保留循环日志（轮次、分数、主要缺陷、改了什么、搜了什么、参数/文件大小、换路线记录），并列出待人工确认项。
+6. **工程完工 → 单独输出「全力渲染提升画质」提示词**：按工程定制物理水体反射、光晕/雾气/丁达尔光柱、贴图材质、HDRI/光线、相机与后期等，写清场景路径、相机、分辨率/采样、要开的特效与验收标准，交给渲染阶段执行——建模循环里不悄悄切到渲染。
+
+> 以上规则适用于建模循环里的**每一次修改**（首建、人工指导的修复、自动迭代轮次都一样）。路线卡、硬规则、证据包与循环日志的完整定义见 `SKILL.md` 的「Modeling loop」；拆分/穿插/证据细节见 `references/structure-and-clipping-playbook.md`；裙子/披风等垂坠物的直接建模 vs 布料模拟路线见 `references/cloth-and-garment-simulation.md`。
 
 图示源文件：`assets/core-loop.html`（Claude 风格 HTML，改文案后用浏览器截图覆盖 `assets/core-loop.png` 即可）。
+
+---
+
+## 建模规则与技巧（概览）
+
+> 完整版在 `SKILL.md` 与两篇 references；这里是把“模型要像人做的、别像 AI 堆的大块”落成可执行规则与常用做法。
+
+### 1. 先拆结构，再补细节（反“大块”）
+
+- AI 默认挑最省事的图元拼“看起来像”的东西——一个 Cube 当整栋房子。循环用**路线卡 + 捷径硬伤封顶 6 分**强制它走真实结构。
+- **拆分原则**：需要单独控制（移动/替换/开门窗/做动画）的部件独立；不需要的才合并，并写明理由。Object 和 Face 是两回事——一个 Cube 有 6 个面，不等于建筑结构；拆分可以是独立物体，也可以是同一物体内独立网格岛。
+- **两阶段**：① 最小结构单位（地板 → 四面墙及开口旁墙段 → 门窗框 → 屋顶 → 台阶、烟囱）② 最小装饰单位（把手、铰链、窗棂、窗台、檐口、屋脊、倒角）。
+- 不要先生成整块再拆：已封闭的 Cube 很难干净切开（重叠面、法线、多余顶点）。
+
+| 房屋部件 | 最小单位 |
+| --- | --- |
+| 地板 / 天花 | `Floor`、`Ceiling`（有厚度） |
+| 墙体 | 前/后/左/右各一面、各有厚度；有洞口时拆 `门左`、`门右`、`门上方`（窗再加窗下墙段） |
+| 门 | 门框、门板、门把手、门铰链（入户门可加猫眼、门锁、门槛） |
+| 窗 | 窗框、窗玻璃、窗棂、窗台（可开启再加窗扇） |
+| 屋顶 | 左右坡、屋檐、屋脊（可选瓦片、脊瓦） |
+| 其他 | 台阶、烟囱、门廊、栏杆 |
+
+### 2. 尺寸驱动 + 开口真正留空
+
+- 先列参数表（墙厚 0.2 m、门 1.0×2.1、窗 0.9×1.2、窗台高 0.9 m……），每个部件的尺寸与位置都由参数推导；写**连接图**（接头、接触面、最小插入量）。
+- 门洞、窗洞在拆墙时**真的空出来**，不是把门贴在实心墙前；布尔是最后手段，用后要查多边面、重叠面、法线、细分变形。
+- 所有变换（缩放/旋转）在量尺寸和布料/碰撞之前应用掉；位置从参数算，不靠“看起来接上了”。
+
+### 3. 穿插、重叠与倒角顺序
+
+- **允许**：小量故意插入（门框沉入墙体 0.02–0.05 m 防漏光/缝隙），但必须逐条申报：哪两件、距离多少、为什么。
+- **禁止**：共面重叠（Z-fighting）、大面积穿模（门板穿墙、窗框穿整墙、屋顶穿整屋）、未申报的内部穿模；内部看不见的交叉也要查。
+- **顺序**：结构 → 对齐 → 留洞 → 穿模检查 → 小倒角 → 再检查 → 最后细分。倒角宽度会造成新的穿插，倒角和细分不能代替真实结构。
+- 只给渲染图不算完成：必须看线框、背面、内部、分件视图，并交证据包（见上）。
+
+### 4. 文件卫生与版本
+
+- 拆件本身增加的体积有限；真正让文件变大的是倒角段数、细分级别、高清贴图、动画、多材质和备份。
+- 清理：谨慎 Merge by Distance、删重叠面/孤立数据、法线朝外、清隐藏残留；报告顶点数、三角面数、材质数、重复顶点、重叠面、`.blend` 大小。
+- 版本：**dev**（全拆可编辑）→ **game**（合并永不动的部件）→ **export**（清理并复检）；合并后在 `.blend` 里、导出后在目标引擎里各查一次（缩放、法线、剔除、碰撞）。
+
+### 5. 垂坠衣物：直接网格 vs 布料模拟
+
+| 情况 | 选择 |
+| --- | --- |
+| 低模、卡通、远景、批量资产、紧身裙、自带支撑的蓬蓬裙、动态角色、要求稳定可复现 | **直接网格**：环线 + 半径剖面 + 设计好的波浪褶 |
+| 近景主角、写实或半写实、长裙、想要自然垂坠 | **布料模拟**：物理上成立的褶皱，但只是起点，不是成品 |
+
+- **布料路线**：闭合圆锥作临时碰撞体（应用缩放、开 Collision）→ 带中心孔的环形面片（内径 = 腰围，径向 ≥48、环线 ≥12，初始不与圆锥相交）→ 顶圈顶点组建钉固组（权重全 1，`vertex_group_mass` 指它，`pin_stiffness` 0.9）→ Cloth（终版 quality 10 / 试跑 5–8，bending 0.1–0.3 轻薄多细褶、0.5–1.0 厚重少宽褶，褶皱堆叠时开自碰撞）→ headless 逐帧 `frame_set` 跑到稳定，按指标选帧 → 冻结成普通网格 → 删除碰撞体与源面片 → 清理、局部修褶、Solidify、最后 Subsurf、展开 UV → 命名 `SM_Char_<Name>_Cloth_<Piece>`。
+- **常见失败**：掉得太快（缩放未应用/质量或重力极端）、整体滑落（钉固组缺失/权重不对/腰围大于圆锥顶）、穿进圆锥（碰撞距离或厚度太小/质量低/初始相交）、没有褶皱（弯曲刚度高、段数少、没有余量、圆锥底太宽）、只底部堆褶（quality 低、环距不均、没开自碰撞）、左右歪斜（初始环偏轴、权重不均）、炸开（碰撞距离相对厚度过大、`time_scale` 过高）、换版本结果不同（记录版本与参数，冻结后的网格才是交付）。
+- **游戏/角色注意**：角色身上的裙子要做身体碰撞；静态模拟裙不适合会动的角色；控制面数预算；背景批量角色直接用直接网格更稳。
+- **布料每轮必报**：参数表（旧值→新值、预期变化）、冻结帧、钉固组顶点数与权重、穿透点数、腰/摆半径、褶皱数、左右对称偏差、最大拉伸比、面数、模拟前/中/冻结截图（视口/实体，不渲染）。
+
+### 6. Python 与 MCP 分工
+
+- **Python（bpy headless）**负责按尺寸表生成、批量、重跑、断言、导出，是可复现的来源；**MCP / 视口**负责看线框、背面、内部、选中部件、截图、查穿模、交互调参。
+- 两者都不改变建模判断：计划是“一个 Cube 房子”，谁做都还是 Cube；交互里改好的东西要回写 Python 脚本，下一轮从脚本重建。
+- `bpy.ops` 常依赖选中状态，生成优先用数据 API（`bpy.data`、`bmesh`、`from_pydata`）；哪里加环线、倒角、支撑边是建模判断，要写进路线卡，不能指望脚本或 MCP 自己想到。
+
+### 7. 人与 AI 的边界
+
+- 人类提供**流程、路线与判断标准**（“用圆锥做临时碰撞，不要直接用圆锥当裙子”）；AI 负责执行、测量、批量、查穿模。
+- 客观项归循环（穿模、权重、面数、统计、数值门槛）；主观项（“这褶皱好不好看”“弧度自然吗”“布线是否适合细分”）记为**待人工确认**，不在 8 分以下卡住循环，8 分时列入停止报告。
 
 ---
 
@@ -43,6 +110,8 @@
     ├── scene-package-and-asset-library.md # 场景包、命名、修改定位表、多 .blend 资产库
     ├── lod-export-matrix.md          # LOD 预算、导出验证矩阵、交付模板
     ├── character-reference-workflow.md # 参考设定图、匹配视角、基础头 + 重绘、绑定证据
+    ├── structure-and-clipping-playbook.md # 最小构成单位拆分、尺寸驱动连接、穿插/重叠策略、文件卫生、证据包与 bpy 检查
+    ├── cloth-and-garment-simulation.md # 直接网格 vs 布料模拟、Blender 布料配方、失败对照表、数值检查、冻结/细化
     ├── edinburgh-distilled.md        # Edinburgh 蒸馏（管线、砌体、径流、湿路面、验证）
     ├── edinburgh-through-the-lens/INDEX.md   # 首次运行拉取的参考项目：Edinburgh 源码 + 测量数据 + 材质
     ├── treegen-distilled.md          # TreeGen Studio 植被生成器蒸馏
@@ -97,7 +166,7 @@ node scripts/fetch-references.mjs edinburgh --assets   # 顺带运行 tools/asse
 - **作为 Agent Skill 安装**：把整个 `3d-art-quality/` 目录放进 `~/.agents/skills/`（Codex 等）或 `~/.claude/skills/`（Claude Code），助手会在做 3D 任务时自动加载 `SKILL.md`；也可以直接把 `SKILL.md` 和需要的 `references/` 文件发给助手。首次需要参考项目源码时运行 `node scripts/fetch-references.mjs`。
 - **作为手册阅读**：先读 `SKILL.md` 的「The four layers」和「Workflow for a new 3D task」，再按需查 `references/`。
 - **Blender 模板**：直接用 Blender 打开 `examples/blend/whitebox-template.blend` 或 `assembly-study.blend` 起稿。
-- 技能约定：开始一个新的 3D 任务前，助手会先输出一份详细的 **pre-work prompt** 并等待确认；建模阶段**不渲染**（效率优先），模型建好后打分（0–10）：不到 8 分就给出优化建议并联网搜索资料，把建议当成下一轮提示词自动迭代（无需人工干预，除非特殊情况）；达到 8 分停止循环并等待下一轮需求。工程完工后再单独输出「全力渲染提升画质」的提示词（物理水体反射、光晕雾气、丁达尔效应、贴图材质与光线等，按工程定制）。
+- 技能约定：开始一个新的 3D 任务前，助手会先输出一份详细的 **pre-work prompt**（含路线卡：最小单位拆分、尺寸驱动、穿插策略、直接建模或布料模拟、每轮证据）并等待确认；建模阶段**不渲染**（效率优先），每一轮修改都必须遵守硬规则并交证据包；模型建好后按七项指标打分（0–10，捷径硬伤封顶 6 分）：不到 8 分按固定骨架写下一轮提示词（含路线卡与禁止项）+ 联网搜索资料，自动迭代（同一缺陷两轮无改善就换方法，无需人工干预，除非特殊情况）；达到 8 分停止循环并等待下一轮需求（列出待人工确认的审美项）。工程完工后再单独输出「全力渲染提升画质」的提示词（物理水体反射、光晕雾气、丁达尔效应、贴图材质与光线等，按工程定制）。
 
 ## 让 Agent 安装（复制这段提示词）
 
@@ -138,11 +207,24 @@ Edinburgh Through-the-Lens（w1379）— 街景尺度的写实技术栈与重开
 ## Core orchestration
 
 
-1. **No renders while modeling** (efficiency first): verify with data and viewport-level checks only — counts/bounds, normals/UVs, material slots, headless asserts, wireframe/solid captures; do not start Cycles/Eevee/Three.js renders.
-2. **Score the built model 0–10** against silhouette/proportion, geometry detail, material/UV readiness, lighting readiness and export readiness; write the score and the specific defects (what and where), not a vague verdict.
-3. **Score < 8 → iterate automatically**: concrete model fixes + a **web search** (techniques, references, parameter ranges, known pitfalls); feed the suggestions + findings as the next round's prompt and go back to modeling — no human intervention unless there is a real blocker (missing asset/credential, destructive or spend-bearing choice, ambiguous requirement).
-4. **Score ≥ 8 → stop the loop** and wait for the next requirement; keep a loop log (round, score, top defects, what changed, what was searched).
-5. **Project finished → write a separate "render at full quality" prompt** tailored to the project: physical water reflections, bloom/halos, mist and Tyndall light shafts, textures/materials, HDRI/lighting, camera and post; include scene path, cameras, resolution/samples, effects to enable and the acceptance check. Hand it to the render pass — the modeling loop never silently switches to rendering.
+1. **Route card before code**: the pre-work prompt commits to the decomposition (minimal units, independent vs merged parts with reasons), dimension-driven placement, truly open openings, declared intentional insertions, per-part route (direct mesh vs cloth simulation) and per-round evidence. A committed route may not be silently downgraded during the loop (one Cube as the house, one Cone as the skirt, modifiers faking detail); a route change must be justified in the loop log and restated in the next prompt.
+2. **No renders while modeling** (efficiency first): verify with data and viewport-level checks only — counts/bounds, normals/UVs, material slots, headless asserts, wireframe/solid captures; do not start Cycles/Eevee/Three.js renders. Every round ships an **evidence pack**: object list/hierarchy with per-object tri counts, totals, duplicate vertices/overlapping faces/normals, clipping report (AABB + triangle overlap; intentional insertions with distance), wireframe + front/back/interior solid captures, `.blend` size; cloth rounds add parameters, frozen frame, pin group, penetration count, hem/waist radii, fold count and before/mid/frozen frames.
+3. **Score the built model 0–10** on seven criteria — silhouette & proportion, **structure & editability**, geometric detail, **connection integrity**, material/UV readiness, lighting readiness, export readiness — naming each defect with location and measured value. A shortcut defect (one primitive for a multi-part structure, door/window pasted on a solid wall, cone shipped as a skirt, live modifier/collider left in the deliverable, undeclared large penetration, missing evidence) caps the score at ≤ 6 and is listed first.
+4. **Score < 8 → iterate automatically**: each round writes the next-round prompt in a fixed skeleton — last score, carried-over route card, must-fix list (part/location/problem/change/target number), forbidden shortcuts, **web search** findings (technique, reference, parameter range, pitfalls) — then edits the generator script (not the `.blend`), rebuilds, cleans, produces the evidence pack and rescores. If the same defect survives two rounds or the score is flat, switch approach instead of nudging numbers. No human intervention unless there is a real blocker (missing asset/credential, destructive or spend-bearing choice, ambiguous requirement); taste calls are recorded as open human checks and never stall the loop below 8.
+5. **Score ≥ 8 → stop the loop** and wait for the next requirement; keep a loop log (round, scores, top defects, what changed, what was searched, parameters/file size, route changes) and list the open human checks.
+6. **Project finished → write a separate "render at full quality" prompt** tailored to the project: physical water reflections, bloom/halos, mist and Tyndall light shafts, textures/materials, HDRI/lighting, camera and post; include scene path, cameras, resolution/samples, effects to enable and the acceptance check. Hand it to the render pass — the modeling loop never silently switches to rendering.
+
+> Every rule above applies to **every modification** made in the modeling loop (first build, human-guided fix, automatic round). Full definitions live in `SKILL.md` → "Modeling loop"; structure/clipping detail in `references/structure-and-clipping-playbook.md`; drapery and cloth-simulation route in `references/cloth-and-garment-simulation.md`.
+
+## Modeling rules and techniques (summary)
+
+- **Decompose before you detail.** Split what needs independent control (walls per side, wall segments around openings, door frame/panel/handle/hinge, window frame/glass/muntin/sill, roof halves/eaves/ridge); merge only with a stated reason. One primitive is never a multi-part structure; Object ≠ Face (a Cube has six faces, not a building). Build minimal structural units first, minimal decorative units second — never split an already-closed block.
+- **Dimensions drive placement; openings are truly open.** Declare a parameter table (wall thickness, door/window size, sill height…), derive every span from it, keep a connection map. Openings are left empty when splitting walls; Booleans are a last resort and must be audited. Apply scale/rotation before measuring or simulating.
+- **Clipping policy and order.** Intentional insertions (frame sunk 0.02–0.05 m into a wall) are allowed only when declared with part pair, distance and reason. Coplanar faces, large cross-penetration and undeclared internal clipping are defects. Order: structure → align → openings → clipping check → small bevels → check again → subdivision last. Wireframe, back, interior and part-isolation views are required — a render hides problems.
+- **Hygiene and versions.** Splitting costs little; bevel segments, subdivision, high-res textures, animation and many materials cost most. Clean duplicates/overlaps/orphans, recalc normals, report counts and `.blend` size. Keep dev (split) → game (merged) → export (cleaned) versions and re-check after merge and after export.
+- **Drapery — direct mesh or cloth simulation.** Direct mesh (rings, radius profile, designed folds) for low-poly, cartoon, far, batch, tight/puffy, dynamic characters or reproducibility. Cloth simulation for close-up heroes, long skirts and natural drape: temporary closed cone collider (scale applied, Collision on) → annulus with a real centre hole → pinned waist vertex-group → Cloth (quality 10 final, bending 0.1–0.3 light / 0.5–1.0 heavy, self-collision when folds stack) → step frames headless → freeze to a plain mesh → delete collider and source sheet → refine folds, solidify, subdivide last, unwrap UVs. Simulation is a base, never the deliverable; record parameters and the frozen frame. Start bands and the full failure table (falls fast, slides off, pokes through, no folds, clumps, lopsided, explodes, version drift) are in `references/cloth-and-garment-simulation.md`.
+- **Python vs MCP.** Python/bpy generates from dimensions, batches, reruns, asserts and exports; MCP/viewport inspects wireframe/back/interior and nudges. Neither supplies modeling judgement — back-port interactive fixes into the script; `bpy.ops` depends on selection state, so prefer data APIs and put edge-loop/bevel decisions on the route card.
+- **Human boundary.** Humans supply the route, process and acceptance criteria; the AI executes, measures, batches and checks. Objective checks (clipping, weights, counts, stats) belong to the loop; taste ("are these folds pretty", "does this curve read naturally", "is this topology good for subdivision") is an open human check listed at ≥ 8, never a reason to stall below 8.
 
 
 > This skill is still being refined: the reference projects may later be connected or merged to reduce size, and more good projects may be added.
@@ -171,7 +253,7 @@ Licenses: Edinburgh — MIT code/docs, CC BY 4.0 original models/renders, third-
 
 **Install**: copy this folder into `~/.agents/skills/` or `~/.claude/skills/`, or hand `SKILL.md` (plus the references you need) to your assistant. When a reference project's source is needed, run `node scripts/fetch-references.mjs`.
 
-**Working agreement**: before a new 3D task the assistant outputs a detailed pre-work prompt and waits for confirmation; during modeling it does **not** render (efficiency first); when the model is built it scores it 0–10 — below 8 it writes optimization suggestions, runs a web search for the specific problems, and feeds the suggestions as the next round's prompt, iterating without human intervention unless there is a real blocker; at 8 or above it stops and waits for the next requirement. After the project is finished it writes a separate "render at full quality" prompt tailored to the project (physical water reflections, bloom/halos, mist and Tyndall light shafts, textures/materials and lighting, etc.).
+**Working agreement**: before a new 3D task the assistant outputs a detailed pre-work prompt (including the route card) and waits for confirmation; during modeling it does **not** render (efficiency first) and every round obeys the hard rules and ships the evidence pack; when the model is built it scores it 0–10 on seven criteria (shortcut defects cap at 6) — below 8 it writes the next-round prompt in a fixed skeleton (route card and prohibitions carried over) plus a web search for the specific problems and iterates without human intervention unless there is a real blocker or the same defect survives two rounds (then switch approach); at 8 or above it stops, logs the round and lists open human checks. After the project is finished it writes a separate "render at full quality" prompt tailored to the project (physical water reflections, bloom/halos, mist and Tyndall light shafts, textures/materials and lighting, etc.).
 
 **Ask your agent to install it** — paste one of these prompts into Codex, Claude Code, Capy or any Agent Skill host:
 

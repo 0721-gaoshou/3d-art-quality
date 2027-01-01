@@ -1,6 +1,6 @@
 ---
 name: 3d-art-quality
-description: Make 3D scenes, models, and props look finished instead of rough or blocky, in Three.js, Blender, or Unity. Use when building or improving 3D visuals, procedural modeling, stylized architecture, props, vegetation, trees, characters, materials, textures, UV, lighting, or when a 3D result looks flat, plastic, or low-detail. Before starting a new 3D task, output a detailed pre-work prompt and wait for user confirmation. Distilled from the Windpost project and the reference projects under references/ (Edinburgh Through-the-Lens, TreeGen Studio, Humanoit, anime-pilot, anime-character-studio) plus open-source Blender skills; supports multi-.blend project hierarchies.
+description: Make 3D scenes, models, and props look finished instead of rough or blocky, in Three.js, Blender, or Unity. Use when building or improving 3D visuals, procedural modeling, stylized architecture, props, vegetation, trees, characters, materials, textures, UV, lighting, or when a 3D result looks flat, plastic, or low-detail. Before starting a new 3D task, output a detailed pre-work prompt (including a route card) and wait for user confirmation. The score-gated, render-free modeling loop enforces hard rules on every edit: minimal-unit decomposition instead of big-block shortcuts, dimension-driven joins with clipping checks, and the direct-mesh vs cloth-simulation route for draped garments. Distilled from the Windpost project and the reference projects under references/ (Edinburgh Through-the-Lens, TreeGen Studio, Humanoit, anime-pilot, anime-character-studio) plus open-source Blender skills; supports multi-.blend project hierarchies.
 ---
 
 # 3D Art Quality
@@ -111,6 +111,9 @@ The Blender-native **anime-character-studio** skill (ycwdjb599-hub/anime-charact
 ## Geometry checklist
 
 - Block first: whitebox/blocking pass to lock silhouette, proportions, scale, footprint, and camera framing before detail. A bad silhouette cannot be saved by textures.
+- Structure before surface, minimal units first: decompose the asset into its smallest structural units before generating geometry (see "Route card" and "Anti-shortcut route rules" in the modeling loop; playbook in `references/structure-and-clipping-playbook.md`). One primitive must never stand in for a multi-part structure — a single closed Cube as a whole house, a scaled Cone as a skirt. Split what needs independent control (walls per side, wall segments around openings, door frame/panel/handle/hinge, window frame/glass/muntins/sill, roof halves/eaves/ridge, eyes, hair, clothing, weapons); merge what does not and state why. A Cube has six faces, but it is not a building structure.
+- Dimension-driven connection: place every part from computed dimensions and anchors (wall thickness, opening width/height, centre lines), not by eyeballing. Openings are truly open (wall split into left/right/top segments; a door is not pasted onto a solid wall); Booleans are a last resort. Overlaps are either eliminated or declared intentional insertions (e.g. a frame sunk 0.02–0.05 m into a wall to close gaps) with the distance stated; no large cross-penetration. Check duplicate vertices, overlapping/coincident faces and normals; inspect wireframe, back and interior views — a pretty render hides clipping.
+- Bevel and subdivision come last, in order: structure → align → openings → clipping check → small bevels → check again → subdivide. Bevels and subdivision do not replace real structure, and their widths/levels must not create new intersections.
 - Author parts in a local frame — wall-local `(u, d, z)` for facades (u along the wall, d outward, z above datum), object-local for props — and seed every procedural element from a stable hash of its name/bounds (`blake2b`) so rebuilds are identical regardless of code order. Store per-face tone/age in float attributes (`Quarry`, `Patina`) rather than per-piece materials.
 - Hard-surface: bevel every visible hard edge; use weighted normals / smooth shading; keep bevel width proportional to scale (small props 1–5 mm, architecture 5–20 mm); avoid raw boxes/cylinders as final hero geometry.
 - Architecture: build structural logic — foundation, wall plates, roof pitch/overhang, rafters, trim, gutters, chimneys, dormers, door/window frames, joinery, stone courses. Add asymmetry and hand-cut variation.
@@ -232,7 +235,7 @@ Use this as the executable checklist for layer 2. The goal is not "more maps" �
 - Anime / stylized head or character in Blender from the user's artwork or turnaround video: follow `references/anime-character-studio/` — reference intake (A clip / B generated orbit video / C images only), head shape → finish → refine → verify a full 360° turn, 80 % floor per reliable view, `studio.py` / `portrait.py` / `review.py` helpers; report visual and technical results separately.
 - Proportions: realistic adult 7.5–8 heads; stylized 4–6 heads; heroic 8–9 heads. Block proportions before facial detail.
 - Edge loops for deformation: concentric loops around eyes; 3-loop minimum around mouth; jaw loop; deltoid loop at shoulders; 3-loop pinching pattern at elbows/knees; hip loop. Quad-dominant on deformation zones; no poles on primary deformation areas; even edge length in face/neck/joints.
-- Clothing: model body first or use a mannequin; duplicate body faces for clothing base; solidify/extrude for thickness; separate mesh (`SM_Char_<Name>_Body`, `SM_Char_<Name>_Cloth_<Piece>`); cloth does not share UVs with body; transfer weights from body.
+- Clothing: model body first or use a mannequin; duplicate body faces for clothing base; solidify/extrude for thickness; separate mesh (`SM_Char_<Name>_Body`, `SM_Char_<Name>_Cloth_<Piece>`); cloth does not share UVs with body; transfer weights from body. For draped garments (skirts, capes, long coats, flags), never ship a scaled cone as the garment: choose the route on the route card — direct mesh for low-poly/cartoon/far/batch, cloth simulation for close-up or natural drape — and follow `references/cloth-and-garment-simulation.md`. The simulation route ends in a frozen, cleaned, clipping-checked mesh with the temporary collider deleted, never a live Cloth modifier.
 - Hair: hair cards (game-realistic), strand curves (cinematic), stylized mesh (lowpoly), or sculpted + baked (hero). Match the chosen style.
 - Creatures: ground even fantasy creatures in real anatomy; silhouette first; movement logic (skeleton supports intended motion); muscle flow (origin→insertion, compressed flexed areas, stretched extended areas, soft fat transitions); plan joints and range of motion before surface modeling. Quadruped: shoulder hump, haunches, dog/horse reference. Surface detail tiers: primary mass → secondary muscle groups → tertiary skin folds/veins → micro scales/pores/scars baked to normal. Hybrid bio/mech: separate `SM_Creature_Bio` and `SM_Creature_Mech`; hard-surface joints at transitions; mechanical parts use constraints, organic uses weights.
 - Checklist: silhouette and pose read at 3/4 and close-up; head/body ratio; face (eyes, brows, nose, mouth/beard); hands and feet; hair/fur/beard/clothing layers; material separation (skin, cloth, fur, leather, metal); AO in crevices; micro normal/roughness; no flat plastic look.
@@ -311,6 +314,7 @@ Valid request pattern: "only change rendering — do not touch models, framing, 
 0. **Output the pre-work prompt first — do not start modeling yet.**
    - Before any asset checks, scripts, or renders, write a detailed pre-work prompt visible to the user in the user's language using the template below.
    - Fill it with concrete numbers, materials, triangle budgets, LOD plan, deliverables, and acceptance criteria. If the user already gave a brief, expand it into this structure and flag assumptions instead of echoing it back.
+   - Include the **route card** (minimal-unit decomposition, independent vs merged parts, connection/overlap policy, per-part modeling route including direct mesh vs cloth simulation, per-round evidence). The route card is what stops the loop from silently falling back to the easiest big-block shortcut.
    - End with `确认后开始制作；如需调整请直接指出。` and wait for the user's confirmation. Only start work after they approve or explicitly tell you to proceed.
    - Skip this gate only for a tiny fix or when the user explicitly says to start without review; state that you are skipping it.
 1. **Check existing assets first** — prefer editing existing assets over building from scratch:
@@ -318,7 +322,7 @@ Valid request pattern: "only change rendering — do not touch models, framing, 
    - The Windpost project's `ArtSource/` and `Assets\Resources\Models\` for reference models
 2. **Architecture / props / vegetation** — write Blender Python generator scripts (see Windpost `Tools/Architecture/`, `Tools/Botany/`), bake to GLB with vertex AO, vertex colors, and textures; export LODs. For street-scale or many-thousand-object scenes, use the Edinburgh pattern: prepare per-district geometry caches in CPython → assemble in Blender → reopen and assert (`references/edinburgh-distilled.md` §1).
 3. **Characters** — see "Characters and creatures" above. Realistic humanoids: use VRoid/Quaternius assets and modify; stylized/stop-motion/creatures: procedural bpy is viable with heavy iteration.
-4. **Model without rendering** — build geometry and materials, verify with data and viewport-level checks, then run the score-gated modeling loop below (no renders while modeling; efficiency first).
+4. **Model without rendering** — build geometry and materials, verify with data and viewport-level checks, then run the score-gated modeling loop below (no renders while modeling; efficiency first; every round obeys its hard rules and evidence pack).
 5. **Render pass** — once the model scores ≥ 8, write the final render-quality prompt (below) and render in the target engine — Blender Cycles/Eevee, Three.js or Unity with the lighting/post stack above — capturing screenshots and comparing with the reference before calling it done.
 
 ### Pre-work prompt template
@@ -331,7 +335,13 @@ Valid request pattern: "only change rendering — do not touch models, framing, 
 细节：
 材质与烘焙：
 技术规格：
+建模路线（路线卡）：
+  拆分与合并：
+  连接与穿插：
+  布料 / 模拟路线：
+  禁止的捷径：
 流程与交付：
+每轮证据：
 验收标准：
 待确认：
 ```
@@ -341,8 +351,10 @@ Make it specific:
 - **结构** — dimensions, counts, key heights, footprint, base.
 - **细节** — name the props, vegetation, wear, and handcrafted touches; say what to avoid (e.g. blocky, plastic, over-smooth).
 - **材质与烘焙** — material list, which use Poly Haven CC0 tiling maps (detail/normal/ORM), vertex-color palette + baked AO, glass/glow/metal/brass response, AO ray/radius/strength.
+- **建模路线（路线卡）** — minimal-unit decomposition of the hero asset; which parts stay independent objects, which merge and why; openings truly open; dimension-driven placement; intentional-insertion distances; direct mesh vs cloth simulation (with the recipe) vs asset/modifier; the forbidden shortcuts named explicitly ("no single cube as the house", "no cone as the skirt").
 - **技术规格** — near/far triangle budgets, LOD ratio, mesh/primitive layout, GLB attributes, Y-up, embedded textures, `.blend` packing and LOD visibility.
-- **验收标准** — proportion/intersection/material/vertex color/AO/glass/normal/LOD checks, Khronos validator result, GLB re-import render comparison, framing.
+- **每轮证据** — object list/hierarchy with per-object tri counts, totals, bounds, clipping/overlap report, duplicate-vertex count, normals, material slots, `.blend` size, wireframe/solid captures (front, back, interior); for simulation rounds also parameters and before/after frames.
+- **验收标准** — proportion/intersection/material/vertex color/AO/glass/normal/LOD checks, Khronos validator result, GLB re-import render comparison, framing, plus every route-card item (no whole-block stand-ins, no undeclared clipping, openings open, interior exists).
 - **待确认** — only real decisions the user should make (style strength, budget, extra formats, engine load test).
 
 Example (abridged, forest cabin):
@@ -355,23 +367,101 @@ Example (abridged, forest cabin):
 细节：逐块石料/搭接瓦、门把手、花环、花箱、柴堆、木桶、“松林木屋”招牌、灯笼、常春藤、蘑菇、草丛、石头、地毯、花盆、窗帘与猫剪影。
 材质与烘焙：12 种材质；7 种 Poly Haven CC0 平铺贴图（detail/normal/ORM）；Tint×AO=Col；玻璃 alpha 0.20；Glow 1.5；Metal 0.78；Brass 1.0/0.28；AO 近景 12 rays/0.95/0.58，远景 8/1.1/0.55。
 技术规格：近景 8–15 万三角面，远景 LOD 30–40%；单 mesh 多 primitive；GLB 带 POSITION/NORMAL/TEXCOORD_0/COLOR_0/_AO；Y-up；贴图内嵌；.blend 打包贴图、LOD1 默认隐藏。
+建模路线（路线卡）：原木逐根叠搭、石基逐块、瓦片逐片为独立可编辑部件，固定小装饰最后按材质合并并说明理由；全部按尺寸表定位，门框/石基允许 0.02–0.03 m 申报插入，其余无穿模；不用布尔；先结构→对齐→穿模检查→小倒角（5–10 mm）→再检查→细分。禁止：一个方块/圆柱加细分冒充木屋主体，禁止用贴图假装门窗。
+每轮证据：物体列表与各物体面数、总顶点/三角面/材质数、重复顶点/重叠面/法线、穿模报告与故意插入表、线框+正/背/内部实体截图、.blend 大小。
 流程与交付：白模 → 确认比例 → 细节/材质 → AO → LOD → GLB → 预览；交付 .blend、近景/远景 GLB、正面/3-4/近景 1600×1200 渲染、远景 LOD 图、README。
 验收标准：比例/穿插/材质/顶点色/AO/玻璃/法线/LOD 自检；Khronos Validator 0 errors；GLB 回读与 .blend 一致；构图不裁切。
 待确认：风格强度、面数预算、是否需要合并 GLB、是否需要 Unity/Three.js 加载测试。
 ```
 
+### Route card examples (house, skirt)
+
+```text
+【路线卡 · 低模卡通房子】
+拆分与合并：Floor | FrontWall_Left | FrontWall_Right | FrontWall_Top | BackWall | LeftWall | RightWall | Roof_Left | Roof_Right | Ridge | Eaves | Chimney | Steps | DoorFrame | DoorPanel | DoorHandle | DoorHinge | Peephole | WindowFrame | WindowGlass | WindowMuntin | Sill | Sash；固定装饰最后合并并写明理由；凡是要单独移动/替换/做动画的部件保持独立。
+连接与穿插：wall_thickness 0.2、door 1.0×2.1、window 0.9×1.2、sill 0.9 m；所有跨度由这些数值计算；门窗真正留空（墙体拆段，不把门贴到实心墙上），不用布尔；门框故意沉入墙体 0.03 m（需申报）；其余不允许相交；变换全部应用。
+流程：先最小结构单位（地板/四面墙段/门框/窗框/屋顶/台阶）→ 对齐 → 留洞 → 穿模检查 → 小倒角（0.02 m，2 段）→ 再检查 → 最后才细分。
+禁止的捷径：禁止一个 Cube 当整栋房子；禁止门只是一块木板；禁止窗贴在完整墙面上；禁止用布尔代替门窗结构；禁止把所有部件合并成一个物体；禁止只给渲染图。
+每轮证据：物体列表 + 每物体面数 + 顶点/三角面/材质总数；重复顶点、重叠面、法线报告；穿模报告（AABB + 三角面相交，故意插入逐条列出距离）；线框 + 正/背/内部实体截图；.blend 大小。
+```
+
+```text
+【路线卡 · 自然垂坠长裙（近景主角）】
+拆分与合并：Body（人体/人台）| SM_Char_<Name>_Cloth_Skirt（裙身）| 腰头/装饰按需独立；临时碰撞体交付前删除。
+建模路线：布料模拟 —— 临时圆锥碰撞体（应用缩放、开 Collision）+ 带中心孔的环形面片（≥48 径向 × 12 圈环线，顶部一圈顶点组钉固）；Cloth 质量 10、弯曲 0.3–0.5、开自碰撞 → 逐帧跑模拟 → 选帧冻结成普通网格 → 删除碰撞体 → 修整褶皱 → 检查穿模 → 厚度/细分。
+禁止的捷径：禁止直接用圆锥当裙子；禁止保留动态 Cloth 修改器；禁止把临时圆锥导出或留在交付场景。
+每轮证据：参数表、冻结帧号、钉固组顶点数与权重、穿透点数、腰围/裙摆半径、褶皱数、前后/侧/背/裙底（内部）线框与实体截图、模拟前/中/冻结实体帧、冻结后三角面数。
+```
+
 ## Modeling loop: score-gated, no renders
 
-Modeling is a fast, render-free pass. Rendering is a separate pass with its own prompt (next section). Diagram: `assets/core-loop.png` (source `assets/core-loop.html`).
+Modeling is a fast, render-free pass. Rendering is a separate pass with its own prompt (next section). Diagram: `assets/core-loop.png` (source `assets/core-loop.html`). Deep dives: `references/structure-and-clipping-playbook.md` (decomposition, joins, clipping/overlap policy, file hygiene) and `references/cloth-and-garment-simulation.md` (drape routes, Blender cloth recipe, failure table, numeric checks).
 
-1. **No renders while modeling.** Do not start Cycles/Eevee/Three.js renders, screenshots or preview videos during the modeling pass — they are slow and hide progress. Build and check geometry, materials, UVs, normals, counts and bounds with data checks, asserts, headless scripts and (if cheap) solid/wireframe viewport captures. Efficiency first: many small verified steps beat one long render.
-2. **Score the built model (0–10).** When the model is assembled, score it against this skill's checklists — silhouette and proportion, geometry detail (bevels, courses, trims, small props), material/UV readiness, lighting readiness, export readiness. Write the numeric score and the specific defects behind it (what and where), not a vague verdict.
-3. **Score < 8 → write optimization suggestions for the next round.**
-   - List concrete fixes for the model (component, what is wrong, what to change, target numbers).
-   - Besides the model-specific fixes, **run a web search** for the exact problems (technique breakdowns, reference images, parameter ranges, known pitfalls) so the next change is informed rather than blind; record the one-line takeaway for each search.
-   - Turn the suggestions + search findings into the **prompt for the next round** and iterate automatically. Do not wait for human input unless there is a real blocker (missing asset or credential, destructive or spend-bearing choice, ambiguous requirement).
-4. **Score ≥ 8 → stop the loop** and wait for the next requirement.
-5. **Keep a loop log**: round, score, top defects, what changed, what was searched. This log is the evidence that the loop is converging.
+### Hard rules — every round and every edit
+
+These apply to the first build and to every modification, whether human-guided or generated automatically by the loop. Restate them in every next-round prompt; a round that breaks one is invalid whatever its score.
+
+1. **No renders while modeling.** No Cycles/Eevee/Three.js renders, beauty screenshots or preview videos during the modeling pass — they are slow and hide structure. Check with data, asserts, headless scripts and cheap viewport captures only (wireframe/solid/Workbench). Efficiency first: many small verified steps beat one long render.
+2. **The route card is binding.** Every round uses the approved decomposition and modeling route. Never silently downgrade to the cheapest code that "looks right": a single primitive as a whole structure (Cube house, Cone skirt), a modifier stack faking detail, or merging/removing parts to hide defects. To change route, write why in the loop log and restate the new route in the next prompt.
+3. **Minimal units, dimension-driven.** Build from the smallest structural units (unit table in the playbook), place every part from computed dimensions and anchors, keep openings truly open, and state every intentional insertion with its distance. No undeclared intersections. Split only parts needing independent control; merge only with a stated reason. (`一个 Cube 有六个面，但它不是建筑结构。`)
+4. **Route-matched checks are mandatory.** Solid route: duplicate vertices, overlapping/coincident faces, normals, openings, interior. Cloth/simulation route: pin group, collider penetration, hem/waist metrics, fold count, frozen mesh, collider removed, parameters recorded. Evidence pack below.
+5. **The generator script is the source of truth.** Fixes go into the script and the scene is rebuilt; any interactive (MCP/hand) nudge is written back into the script. Do not hand-edit the `.blend` in a way the next rebuild erases. One coherent change set per round.
+6. **No "done" without evidence.** Each round ends with the evidence pack and a numeric score. If evidence cannot be produced (script error, missing asset), stop and name the blocker — never claim completion.
+7. **Log every round.** Round, score (per criterion), top defects with location and measured value, what changed, what was searched (one-line takeaway each), route changes, params/file size. The log is the evidence that the loop is converging.
+
+### Score the built model (0–10)
+
+Score each criterion 0–10 and report the overall as their rounded mean, always naming what is wrong and where (measured where possible), not a vague verdict:
+
+| Criterion | What the score means |
+| --- | --- |
+| Silhouette & proportion | reads at 3/4, front, side, back, interior; ratios and silhouette match the brief/reference |
+| Structure & editability | minimal units, clear hierarchy/naming, independent vs merged justified, openings truly open, interior exists where enterable |
+| Geometric detail | bevels, courses, trims, hardware, small parts, folds/trim — real geometry, not modifier illusion |
+| Connection integrity | 0 undeclared clipping/gaps; duplicates, overlapping faces, normals clean; intentional insertions listed with distance; bevel didn't add intersections |
+| Material & UV readiness | slots, UVs, tiling maps, vertex color/AO plan, response families |
+| Lighting readiness | normals/shading correct, emissive/glass/metal separated, framing/cameras planned |
+| Export & budget readiness | triangle budget/LOD, attributes, GLB hygiene, transforms applied, cleanup done, `.blend` size and stats sane |
+
+**Caps and invalid rounds.** A shortcut defect — one primitive standing in for a multi-part structure, a door/window pasted on a solid wall, a cone shipped as a skirt, a live simulation modifier left in the deliverable, an undeclared large penetration, or missing evidence — caps the overall at ≤ 6 and is listed as defect #1. A round that breaks a hard rule is invalid: fix the violation first, then rescore. Subjective reservations alone (e.g. fold aesthetics) do not cap the score; record them as open human checks.
+
+### The round — automatic iteration
+
+1. **Diagnose** from the evidence pack: order defects by severity with location and measured value; target the worst 2–4.
+2. **Suggest**: per defect state component / what is wrong / what to change / target number, plus 1–2 improvements.
+3. **Search**: run a web search for the exact problems (technique breakdown, reference, parameter range, known pitfalls); record one-line takeaway and source.
+4. **Write the next-round prompt** with this fixed skeleton — the route card and prohibitions ride along every time, so each automatic modification obeys the rules:
+   ```text
+   【第 N 轮 · 自动迭代提示词】
+   上一轮：总分 X（各项分：轮廓/结构/细节/连接/材质UV/光照/导出）；无效项：…
+   路线卡（沿用；如换路线须写明理由）：
+   本轮必修（按严重度：部件 / 位置 / 问题 / 改成什么 / 目标数值）：
+   禁止的捷径：（沿用路线卡，可追加本轮新发现的捷径）
+   搜索结论（技法 / 参数范围 / 常见坑）：
+   本轮验收（需交的证据 + 数值门槛）：
+   ```
+5. **Modify and rebuild** from the generator script; if the route changed, say why in the log.
+6. **Clean**: merge-by-distance only where safe, delete unused data/hidden leftovers, recalc normals, cap bevel segments and subdivision, apply unneeded modifiers; report stats before/after.
+7. **Produce the evidence pack and rescore**, append the log row.
+8. **Branch on the score**: `< 8` → next round automatically, no human needed; `≥ 8` → stop the loop, wait for the next requirement, and list any open human checks. **Stall rule**: if the same defect survives two rounds or the score is flat, stop nudging numbers — switch approach (different method, decomposition or measurement) via the route-change rule and search a different technique. When two routes are plausible for a part (direct mesh vs cloth simulation, split vs boolean), keep both candidates for comparison under the same rubric and record the chosen one.
+9. **Real blockers only** end the automatic loop early: missing asset or credential, a destructive or spend-bearing choice, an ambiguous requirement. Subjective preferences do not: fix feasibility first, record taste questions for human review at ≥ 8.
+
+### Evidence pack (per round, render-free)
+
+- **Hierarchy & stats**: object list with names, per-object tri count, total vertices/triangles, material count/slots, `.blend` file size.
+- **Geometry health**: duplicate-vertex count (state tolerance), overlapping/coincident-face count, non-manifold/boundary counts (explain intentional open sheets), normals orientation.
+- **Connections**: bounds/dimensions; AABB overlap pairs and BVH triangle-overlap count per pair; table of intentional insertions `{partA, partB, distance, reason}`; opening checks (door/window span is empty, ray through), interior faces exist where enterable.
+- **Captures (viewport only, never a render)**: wireframe front/back/side/interior, solid 3/4, close-up of the worst area; X-ray/bounds view where it reveals clipping.
+- **Simulation route extras**: parameter table, frozen frame, pin group vertex count and weights, penetration vertex count, waist/hem radii, fold count, solid frames start/mid/frozen, frozen mesh only, collider absent, post-freeze tri count.
+- **Round metadata**: script path + hash, command, exit code, Blender version, runtime, score.
+
+### Anti-shortcut route rules
+
+- **Solid / architecture / props**: follow the playbook (`references/structure-and-clipping-playbook.md`) — minimal-unit table (wall segments around openings; door = frame + panel + handle + hinge; window = frame + glass + muntin + sill/sash; roof halves + eaves + ridge; steps, chimney, floor, ceiling), dimensions drive placement, no Boolean by default, bevel/subdivide last, inspect back/interior/wireframe.
+- **Garments / drapery / soft goods**: choose on the route card and follow `references/cloth-and-garment-simulation.md`. Direct mesh for low-poly, cartoon, far, batch or stability; cloth simulation for close-up heroes and natural drape. Simulation is a base, not a product: freeze to a normal mesh, delete the temporary collider, refine folds, check clipping, solidify/subdivide. Consider body collision for on-character garments; static simulation may not suit animated characters; respect game poly budgets.
+- **Other craft methods** (curves, modifiers, arrays, displacement sculpting, geometry nodes): if the route card names a method, the round must actually run it; its result goes through the same evidence pack and blocking anti-shortcut caps, not just a screenshot.
+- **Python vs MCP / script vs viewport**: Python/bpy generates, derives from dimensions, batches, reruns and exports; MCP (or a viewport agent) reads the scene, lists objects, inspects wireframes and selects/nudges. MCP adds eyes, not modeling judgment; a good script can still build a Cube house. Back-port accepted interactive edits into the Python script.
+- **Human judgment boundary**: the human supplies the route, the criteria and the final taste check; the AI executes, measures, checks and batches. Objective checks (clipping, weights, counts, stats) belong to the loop. Subjective ones (`这个褶皱好不好看`, `这个弧度自然吗`, `布线是否适合细分`) are recorded as open human checks in the log and stop report — the loop never self-certifies taste, and never stalls below 8 on a matter of taste.
 
 ## Final render-quality prompt (after the project is finished)
 
@@ -634,6 +724,8 @@ For a multi-asset project, use one subfolder per asset under `ArtSource/` (`ArtS
     scene-package-and-asset-library.md # scene package, naming, modification table, multi-.blend library
     lod-export-matrix.md           # LOD budgets, export verification matrix, delivery template
     character-reference-workflow.md # reference sheets, matched views, base mesh + repaint, rig evidence
+    structure-and-clipping-playbook.md # minimal-unit decomposition, dimension-driven joins, clipping/overlap policy, file hygiene, evidence pack
+    cloth-and-garment-simulation.md    # direct-mesh vs cloth simulation, Blender cloth recipe, failure table, numeric checks, freeze/refine
     edinburgh-distilled.md         # distilled patterns from the Edinburgh reference project (pipeline, masonry, runoff, wet road, verify)
     edinburgh-through-the-lens/    # INDEX.md + fetched project (node scripts/fetch-references.mjs edinburgh): MIT code / CC BY 4.0 assets, survey/, sound/, tools/assets.py for the Poly Haven materials
     treegen-distilled.md           # distilled patterns from the TreeGen Studio vegetation kit

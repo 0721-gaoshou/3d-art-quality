@@ -47,7 +47,7 @@
   header h1 em{font-style:normal;color:var(--coral);}
   header p{margin-top:12px;font-size:17px;line-height:1.7;color:var(--body);}
 
-  .panel{position:absolute;top:200px;height:820px;border-radius:24px;z-index:2}
+  .panel{position:absolute;top:200px;height:848px;border-radius:24px;z-index:2}
   .panel.loop{left:64px;width:900px;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 0 rgba(31,30,27,.02), 0 30px 60px -46px rgba(31,30,27,.35);}
   .panel.render{left:996px;width:540px;background:var(--peach);border:1px solid var(--peach-line);box-shadow:0 30px 60px -46px rgba(31,30,27,.25);}
   .panel .head{position:absolute;left:36px;top:28px;right:36px}
@@ -60,16 +60,16 @@
   .card h3 .note{font-weight:500;color:var(--muted);font-size:14px;margin-left:10px;letter-spacing:.2px}
   .card p{font-size:14.5px;line-height:1.65;color:var(--body);margin-top:3px;word-break:keep-all;overflow-wrap:break-word}
   .card p b{color:var(--coral-deep);font-weight:700}
-  .chips{margin-top:9px;display:flex;flex-wrap:wrap;gap:7px}
-  .chip{font-size:13px;line-height:1.4;padding:3px 11px;border-radius:999px;background:var(--chip);color:#58564F;border:1px solid var(--chip-line);white-space:nowrap}
+  .chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:10px 12px}
+  .chip{font-size:13px;line-height:1.4;padding:3px 13px;border-radius:999px;background:var(--chip);color:#58564F;border:1px solid var(--chip-line);white-space:nowrap}
 
-  .card.s0{left:140px;top:112px;width:760px;height:86px}
-  .card.s1{left:140px;top:230px;width:760px;height:110px;border-color:#F0CDBC;box-shadow:0 0 0 3px #FBEDE6, 0 10px 24px -22px rgba(31,30,27,.45);}
-  .card.s2{left:140px;top:372px;width:760px;height:106px}
+  .card.s0{left:140px;top:112px;width:720px;height:86px}
+  .card.s1{left:140px;top:230px;width:720px;height:122px;border-color:#F0CDBC;box-shadow:0 0 0 3px #FBEDE6, 0 10px 24px -22px rgba(31,30,27,.45);}
+  .card.s2{left:140px;top:384px;width:720px;height:122px}
 
-  .decision{position:absolute;left:368px;top:504px;width:304px;height:48px;border-radius:999px;background:var(--coral-wash);border:1.5px solid var(--coral);color:var(--coral-deep);display:flex;align-items:center;justify-content:center;font-size:16.5px;font-weight:700;letter-spacing:.5px;}
+  .decision{position:absolute;left:348px;top:530px;width:304px;height:46px;border-radius:999px;background:var(--coral-wash);border:1.5px solid var(--coral);color:var(--coral-deep);display:flex;align-items:center;justify-content:center;font-size:16.5px;font-weight:700;letter-spacing:.5px;}
 
-  .card.fix{left:140px;top:580px;width:428px;height:204px;border-color:#F0CDBC;background:#FFFDFB}
+  .card.fix{left:140px;top:604px;width:420px;height:204px;border-color:#F0CDBC;background:#FFFDFB}
   .tag{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;border-radius:999px;padding:3px 11px;letter-spacing:.6px;line-height:1.5}
   .tag.hot{background:var(--coral)}
   .tag.cool{background:var(--sage)}
@@ -80,12 +80,12 @@
   .card.fix li b{color:var(--ink);font-weight:700}
   .card.fix .auto{margin-top:7px;font-size:13.5px;line-height:1.5;color:var(--coral-deep);font-weight:700}
 
-  .card.stop{left:620px;top:580px;width:280px;height:204px;border-color:var(--sage-line);background:var(--sage-wash)}
+  .card.stop{left:580px;top:604px;width:280px;height:204px;border-color:var(--sage-line);background:var(--sage-wash)}
   .card.stop h3{margin-top:8px}
   .card.stop .big{font-size:38px;font-weight:600;color:var(--sage);margin-top:8px;letter-spacing:1px;line-height:1.1}
   .card.stop p{margin-top:2px}
 
-  .loopnote{position:absolute;left:56px;top:412px;font-size:12.5px;color:var(--coral-deep);font-weight:700;writing-mode:vertical-rl;letter-spacing:2.5px;line-height:1.2;}
+  .loopnote{position:absolute;left:48px;top:412px;font-size:12.5px;color:var(--coral-deep);font-weight:700;writing-mode:vertical-rl;letter-spacing:2.5px;line-height:1.2;}
 
   svg.wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 
@@ -112,7 +112,7 @@
 <header>
   <div class="kicker">3d-art-quality · 核心编排</div>
   <h1 class="serif">建模不渲染 → 打分迭代 → <em>完工全力渲染</em></h1>
-  <p>建模阶段以效率为先；模型建好打分，不到 8 分自动「建议 + 联网搜索 → 下一轮提示词」循环；达到 8 分停止，等待下一轮需求；工程完工后单独输出全力渲染提示词。</p>
+  <p>先定路线（路线卡）再建模；建模阶段不渲染，每次修改都守硬规则并交证据包；七项打分，不到 8 分自动「建议 + 搜索 → 路线卡随行的下一轮提示词」循环；达到 8 分停止；工程完工后单独输出全力渲染提示词。</p>
 </header>
 
 <!-- 左：建模循环 -->
@@ -124,35 +124,35 @@
 
   <div class="card s0">
     <div class="num">0</div>
-    <h3>开工前提示词<span class="note">确认后才开始</span></h3>
-    <p>输出详细开工提示词：结构、细节、材质与烘焙、技术规格、验收标准。</p>
+    <h3>开工前提示词 + 路线卡<span class="note">确认后才开始</span></h3>
+    <p>路线卡：最小单位拆分 · 尺寸驱动 · 穿插策略 · 直接建模或布料模拟 · 每轮证据。</p>
   </div>
 
   <div class="card s1">
     <div class="num">1</div>
-    <h3>建模<span class="note">本阶段不渲染</span></h3>
-    <p>只用数据与视口检查，效率优先。</p>
-    <div class="chips"><span class="chip">面数 · 边界</span><span class="chip">法线 · UV</span><span class="chip">材质槽</span><span class="chip">脚本断言</span><span class="chip">线框 · 实体截图</span></div>
+    <h3>建模<span class="note">本阶段不渲染 · 路线不得偷偷降级</span></h3>
+    <p>每次修改守硬规则：不改捷径、只改生成脚本、证据包齐。</p>
+    <div class="chips"><span class="chip">面数 · 边界</span><span class="chip">穿模 · 重叠</span><span class="chip">法线 · UV</span><span class="chip">材质槽</span><span class="chip">线框 · 实体截图</span></div>
   </div>
 
   <div class="card s2">
     <div class="num">2</div>
-    <h3>打分<span class="note">0 到 10 分</span></h3>
-    <p>写清分数与具体缺陷：哪里、什么问题，不写空泛结论。</p>
-    <div class="chips"><span class="chip">轮廓 · 比例</span><span class="chip">几何细节</span><span class="chip">材质 · UV</span><span class="chip">光照就绪</span><span class="chip">导出就绪</span></div>
+    <h3>打分<span class="note">0 到 10 分 · 七项</span></h3>
+    <p>写清分数与具体缺陷：哪里、什么问题、实测值；捷径硬伤封顶 6 分。</p>
+    <div class="chips"><span class="chip">轮廓 · 比例</span><span class="chip">结构 · 可编辑</span><span class="chip">几何细节</span><span class="chip">连接完整性</span><span class="chip">材质 · UV</span><span class="chip">光照 · 导出</span></div>
   </div>
 
   <div class="decision">评分不到 8 分？</div>
 
   <div class="card fix">
     <span class="tag hot">不到 8 分</span>
-    <h3>优化建议 + 联网搜索</h3>
+    <h3>固定骨架 · 路线卡随行</h3>
     <ul>
-      <li>模型具体修改：部件、问题、目标数值</li>
+      <li>模型修改：部件 / 位置 / 问题 / 目标值</li>
+      <li>下一轮提示词：复述路线卡 + 禁止捷径</li>
       <li>联网搜索：技法、参考、参数、常见坑</li>
-      <li>建议 + 搜索结论 → <b>下一轮提示词</b></li>
     </ul>
-    <div class="auto">↺ 自动回到建模继续迭代 · 无需人工干预（除非特殊情况）</div>
+    <div class="auto">↺ 两轮无改善换方法 · 否则自动继续</div>
   </div>
 
   <div class="card stop">
@@ -162,21 +162,21 @@
     <p>等待下一轮需求</p>
   </div>
 
-  <svg class="wires" width="900" height="820" viewBox="0 0 900 820">
-    <line x1="520" y1="198" x2="520" y2="222" stroke="#CFC9B9" stroke-width="2"/>
-    <path d="M512 214 L520 226 L528 214" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="520" y1="340" x2="520" y2="364" stroke="#CFC9B9" stroke-width="2"/>
-    <path d="M512 356 L520 368 L528 356" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="520" y1="478" x2="520" y2="498" stroke="#CFC9B9" stroke-width="2"/>
-    <path d="M512 490 L520 502 L528 490" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="520" y1="552" x2="520" y2="566" stroke="#CFC9B9" stroke-width="2"/>
-    <line x1="354" y1="566" x2="760" y2="566" stroke="#CFC9B9" stroke-width="2"/>
-    <line x1="354" y1="566" x2="354" y2="574" stroke="#CFC9B9" stroke-width="2"/>
-    <path d="M346 566 L354 578 L362 566" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="760" y1="566" x2="760" y2="574" stroke="#CFC9B9" stroke-width="2"/>
-    <path d="M752 566 L760 578 L768 566" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M140 682 L100 682 Q84 682 84 666 L84 341 Q84 325 100 325 L128 325" fill="none" stroke="#D97757" stroke-width="2.4" stroke-dasharray="7 7" stroke-linecap="round"/>
-    <path d="M120 316 L136 325 L120 334" fill="none" stroke="#D97757" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <svg class="wires" width="900" height="848" viewBox="0 0 900 848">
+    <line x1="500" y1="198" x2="500" y2="222" stroke="#CFC9B9" stroke-width="2"/>
+    <path d="M492 214 L500 226 L508 214" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="500" y1="352" x2="500" y2="376" stroke="#CFC9B9" stroke-width="2"/>
+    <path d="M492 368 L500 380 L508 368" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="500" y1="506" x2="500" y2="524" stroke="#CFC9B9" stroke-width="2"/>
+    <path d="M492 516 L500 528 L508 516" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="500" y1="576" x2="500" y2="590" stroke="#CFC9B9" stroke-width="2"/>
+    <line x1="350" y1="590" x2="720" y2="590" stroke="#CFC9B9" stroke-width="2"/>
+    <line x1="350" y1="590" x2="350" y2="598" stroke="#CFC9B9" stroke-width="2"/>
+    <path d="M342 590 L350 602 L358 590" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="720" y1="590" x2="720" y2="598" stroke="#CFC9B9" stroke-width="2"/>
+    <path d="M712 590 L720 602 L728 590" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 706 L96 706 Q78 706 78 690 L78 326 Q78 310 96 310 L126 310" fill="none" stroke="#D97757" stroke-width="2.4" stroke-dasharray="7 7" stroke-linecap="round"/>
+    <path d="M118 301 L134 310 L118 319" fill="none" stroke="#D97757" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
   <div class="loopnote">下一轮提示词 · 自动迭代</div>
 </div>
