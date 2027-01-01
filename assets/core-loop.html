@@ -2,200 +2,220 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>3d-art-quality · core orchestration</title>
+<title>3d-art-quality 核心编排</title>
 <style>
   :root{
-    --bg:#FAF9F5; --panel:#FFFFFF; --panel-warm:#FAF1EA; --ink:#141413; --muted:#6B6A63;
-    --line:#E6E2D6; --coral:#D97757; --coral-dark:#B85C3C; --coral-soft:#F6E3D9;
-    --sage:#788C5D; --sage-soft:#E9EEE2;
+    --bg:#FAF9F5;
+    --paper:#FFFFFF;
+    --peach:#FBF2EC;
+    --peach-line:#F0DCCF;
+    --ink:#1F1E1B;
+    --body:#4A4842;
+    --muted:#77746B;
+    --line:#E8E3D6;
+    --coral:#D97757;
+    --coral-deep:#B85C3C;
+    --coral-wash:#FCEFE8;
+    --sage:#788C5D;
+    --sage-wash:#F1F5EC;
+    --sage-line:#D6E0C8;
+    --chip:#F5F1E7;
+    --chip-line:#EAE4D5;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{background:var(--bg);}
+  html,body{background:var(--bg)}
   body{
     width:1600px;height:1120px;position:relative;overflow:hidden;
-    font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
-    color:var(--ink);-webkit-font-smoothing:antialiased;
+    color:var(--ink);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:geometricPrecision;
   }
-  .serif{font-family:Georgia,"Times New Roman","Songti SC","SimSun",serif;}
-  .eyebrow{font-size:12.5px;letter-spacing:2.4px;text-transform:uppercase;font-weight:700;color:var(--coral);}
-  .eyebrow.dark{color:var(--coral-dark);}
+  .serif{font-family:"Noto Serif SC","Source Han Serif SC","SimSun",serif;}
+  body::before{
+    content:"";position:absolute;right:-160px;top:-200px;width:640px;height:640px;border-radius:50%;
+    background:radial-gradient(circle at 50% 50%, rgba(217,119,87,.10), rgba(217,119,87,0) 68%);
+  }
+  body::after{
+    content:"";position:absolute;left:-180px;bottom:-260px;width:560px;height:560px;border-radius:50%;
+    background:radial-gradient(circle at 50% 50%, rgba(120,140,93,.08), rgba(120,140,93,0) 70%);
+  }
 
-  header{position:absolute;left:64px;top:46px;width:1472px;}
-  header h1{font-size:46px;line-height:1.12;font-weight:600;letter-spacing:-.5px;margin-top:12px;}
+  header{position:absolute;left:64px;top:44px;width:1472px;z-index:2}
+  .kicker{font-size:13px;letter-spacing:3px;font-weight:700;color:var(--coral);}
+  header h1{font-size:48px;line-height:1.25;font-weight:600;letter-spacing:.5px;margin-top:10px;}
   header h1 em{font-style:normal;color:var(--coral);}
-  header p{margin-top:12px;font-size:17px;color:var(--muted);}
+  header p{margin-top:12px;font-size:17px;line-height:1.7;color:var(--body);}
 
-  .panel{position:absolute;border-radius:22px;border:1px solid var(--line);background:var(--panel);box-shadow:0 1px 0 rgba(20,20,19,.03), 0 18px 40px -30px rgba(20,20,19,.25);}
-  .panel.loop{left:64px;top:206px;width:900px;height:796px;}
-  .panel.render{left:996px;top:206px;width:540px;height:796px;background:var(--panel-warm);border-color:#EEDCCF;}
-  .panel .head{position:absolute;left:34px;top:26px;right:34px;}
-  .panel .head h2{font-size:23px;font-weight:600;margin-top:7px;letter-spacing:-.2px;}
-  .panel .head .sub{font-size:14px;color:var(--muted);margin-top:5px;}
+  .panel{position:absolute;top:200px;height:820px;border-radius:24px;z-index:2}
+  .panel.loop{left:64px;width:900px;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 0 rgba(31,30,27,.02), 0 30px 60px -46px rgba(31,30,27,.35);}
+  .panel.render{left:996px;width:540px;background:var(--peach);border:1px solid var(--peach-line);box-shadow:0 30px 60px -46px rgba(31,30,27,.25);}
+  .panel .head{position:absolute;left:36px;top:28px;right:36px}
+  .panel .head h2{font-size:26px;font-weight:600;letter-spacing:.4px;margin-top:8px;line-height:1.35}
+  .panel .head .sub{font-size:14.5px;line-height:1.6;color:var(--muted);margin-top:6px}
 
-  .card{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 20px;box-shadow:0 8px 20px -18px rgba(20,20,19,.35);}
+  .card{position:absolute;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 22px 14px 24px;box-shadow:0 10px 24px -22px rgba(31,30,27,.45);}
   .card .num{position:absolute;left:-18px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:var(--coral);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;border:4px solid var(--bg);}
-  .card h3{font-size:19px;font-weight:650;letter-spacing:-.1px;}
-  .card h3 .en{font-weight:500;color:var(--muted);font-size:14px;margin-left:8px;letter-spacing:.2px;}
-  .card p{font-size:14.5px;color:var(--muted);line-height:1.45;margin-top:4px;}
-  .chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;}
-  .chip{font-size:12.5px;padding:2px 9px;border-radius:999px;background:#F4F1E8;color:#54534D;border:1px solid #E9E4D6;}
+  .card h3{font-size:19.5px;font-weight:700;letter-spacing:.3px;line-height:1.4}
+  .card h3 .note{font-weight:500;color:var(--muted);font-size:14px;margin-left:10px;letter-spacing:.2px}
+  .card p{font-size:14.5px;line-height:1.65;color:var(--body);margin-top:3px;word-break:keep-all;overflow-wrap:break-word}
+  .card p b{color:var(--coral-deep);font-weight:700}
+  .chips{margin-top:9px;display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-size:13px;line-height:1.4;padding:3px 11px;border-radius:999px;background:var(--chip);color:#58564F;border:1px solid var(--chip-line);white-space:nowrap}
 
-  .card.s0{left:140px;top:108px;width:760px;height:86px;}
-  .card.s1{left:140px;top:228px;width:760px;height:106px;border-color:#F0CDBC;box-shadow:0 0 0 3px #FBEDE6, 0 8px 20px -18px rgba(20,20,19,.35);}
-  .card.s2{left:140px;top:366px;width:760px;height:104px;}
+  .card.s0{left:140px;top:112px;width:760px;height:86px}
+  .card.s1{left:140px;top:230px;width:760px;height:110px;border-color:#F0CDBC;box-shadow:0 0 0 3px #FBEDE6, 0 10px 24px -22px rgba(31,30,27,.45);}
+  .card.s2{left:140px;top:372px;width:760px;height:106px}
 
-  .decision{position:absolute;left:372px;top:494px;width:296px;height:46px;border-radius:999px;background:var(--ink);color:#FAF9F5;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;letter-spacing:.2px;}
-  .decision span{color:#F3B79F;margin-left:6px;font-weight:700;}
+  .decision{position:absolute;left:368px;top:504px;width:304px;height:48px;border-radius:999px;background:var(--coral-wash);border:1.5px solid var(--coral);color:var(--coral-deep);display:flex;align-items:center;justify-content:center;font-size:16.5px;font-weight:700;letter-spacing:.5px;}
 
-  .card.fix{left:140px;top:568px;width:428px;height:204px;border-color:#F0CDBC;background:#FFFDFB;}
-  .card.fix .tag{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:var(--coral);border-radius:999px;padding:3px 10px;letter-spacing:.4px;}
-  .card.fix h3{margin-top:8px;}
-  .card.fix ul{margin:7px 0 0 0;padding-left:0;list-style:none;}
-  .card.fix li{font-size:14px;color:#4B4A45;line-height:1.5;padding-left:16px;position:relative;}
-  .card.fix li::before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--coral);}
-  .card.fix .auto{margin-top:8px;font-size:13px;color:var(--coral-dark);font-weight:600;}
+  .card.fix{left:140px;top:580px;width:428px;height:204px;border-color:#F0CDBC;background:#FFFDFB}
+  .tag{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;border-radius:999px;padding:3px 11px;letter-spacing:.6px;line-height:1.5}
+  .tag.hot{background:var(--coral)}
+  .tag.cool{background:var(--sage)}
+  .card.fix h3{margin-top:8px}
+  .card.fix ul{margin:8px 0 0 0;padding:0;list-style:none}
+  .card.fix li{font-size:14.5px;line-height:1.7;color:var(--body);padding-left:16px;position:relative}
+  .card.fix li::before{content:"";position:absolute;left:2px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--coral)}
+  .card.fix li b{color:var(--ink);font-weight:700}
+  .card.fix .auto{margin-top:7px;font-size:13.5px;line-height:1.5;color:var(--coral-deep);font-weight:700}
 
-  .card.stop{left:620px;top:568px;width:280px;height:204px;border-color:#CFDCC2;background:#FCFDF9;}
-  .card.stop .tag{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:var(--sage);border-radius:999px;padding:3px 10px;letter-spacing:.4px;}
-  .card.stop h3{margin-top:8px;}
-  .card.stop .big{font-size:36px;font-weight:650;margin-top:10px;letter-spacing:-.5px;}
-  .card.stop p{margin-top:2px;}
+  .card.stop{left:620px;top:580px;width:280px;height:204px;border-color:var(--sage-line);background:var(--sage-wash)}
+  .card.stop h3{margin-top:8px}
+  .card.stop .big{font-size:38px;font-weight:600;color:var(--sage);margin-top:8px;letter-spacing:1px;line-height:1.1}
+  .card.stop p{margin-top:2px}
 
-  .loopnote{position:absolute;left:56px;top:396px;font-size:12.5px;color:var(--coral-dark);font-weight:600;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:1px;}
+  .loopnote{position:absolute;left:56px;top:412px;font-size:12.5px;color:var(--coral-deep);font-weight:700;writing-mode:vertical-rl;letter-spacing:2.5px;line-height:1.2;}
 
-  svg.wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;}
+  svg.wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 
-  .rcard{position:absolute;left:34px;width:472px;background:#fff;border:1px solid #EEDCCF;border-radius:16px;padding:14px 18px;box-shadow:0 8px 20px -18px rgba(20,20,19,.3);}
-  .rcard .rl{font-size:12px;letter-spacing:1.8px;text-transform:uppercase;color:var(--coral-dark);font-weight:700;}
-  .rcard h3{font-size:18px;font-weight:650;margin-top:5px;}
-  .rcard .row{display:flex;align-items:flex-start;gap:10px;margin-top:8px;}
-  .rcard .row .k{flex:0 0 96px;font-size:13.5px;font-weight:650;color:#3F3E39;}
-  .rcard .row .v{font-size:13.5px;color:#5E5C55;line-height:1.45;}
-  .rcard.prompt{top:112px;height:392px;}
-  .rcard.renderpass{top:532px;height:132px;background:#141413;border-color:#141413;color:#FAF9F5;}
-  .rcard.renderpass h3{color:#FAF9F5;}
-  .rcard.renderpass .v{color:#D9D5C9;}
-  .rcard.renderpass .row .k{color:#F3B79F;}
-  .rfoot{position:absolute;left:34px;top:688px;width:472px;font-size:13px;color:#7A5B4C;line-height:1.5;}
+  .rcard{position:absolute;left:34px;width:472px;background:#fff;border:1px solid var(--peach-line);border-radius:16px;padding:14px 18px;box-shadow:0 10px 24px -22px rgba(31,30,27,.35)}
+  .rcard .rl{font-size:12.5px;letter-spacing:2px;font-weight:700;color:var(--coral-deep)}
+  .rcard h3{font-size:19px;font-weight:700;letter-spacing:.3px;margin-top:5px}
+  .rcard .row{display:flex;align-items:flex-start;gap:10px;margin-top:9px}
+  .rcard .row .k{flex:0 0 96px;font-size:14px;font-weight:700;color:#3E3C37;line-height:1.55;white-space:nowrap}
+  .rcard .row .v{font-size:14px;color:var(--body);line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+  .rcard.prompt{top:118px;height:396px}
+  .rcard.renderpass{top:546px;height:150px;background:var(--coral);border-color:var(--coral);color:#fff}
+  .rcard.renderpass .rl{color:#FFE6DA}
+  .rcard.renderpass h3{color:#fff}
+  .rcard.renderpass .row .k{color:#FFE6DA}
+  .rcard.renderpass .row .v{color:#FFF7F2}
+  .rfoot{position:absolute;left:36px;top:724px;width:468px;font-size:13.5px;line-height:1.7;color:#7A5B4C}
 
-  footer{position:absolute;left:64px;bottom:20px;font-size:12.5px;color:#8B897F;letter-spacing:.4px;}
-  footer b{color:var(--coral-dark);font-weight:650;}
+  footer{position:absolute;left:64px;bottom:20px;font-size:13px;color:#8B897F;letter-spacing:.6px;z-index:2}
+  footer b{color:var(--coral-deep);font-weight:700}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="eyebrow">3d-art-quality · core orchestration · 核心编排</div>
+  <div class="kicker">3d-art-quality · 核心编排</div>
   <h1 class="serif">建模不渲染 → 打分迭代 → <em>完工全力渲染</em></h1>
-  <p>建模阶段以效率为先；模型建好打分，不到 8 分自动「建议 + 联网搜索 → 下一轮提示词」循环；达到 8 分停止，等下一轮需求；工程完工后单独输出全力渲染提示词。</p>
+  <p>建模阶段以效率为先；模型建好打分，不到 8 分自动「建议 + 联网搜索 → 下一轮提示词」循环；达到 8 分停止，等待下一轮需求；工程完工后单独输出全力渲染提示词。</p>
 </header>
 
-<!-- ============ LEFT: modeling loop ============ -->
+<!-- 左：建模循环 -->
 <div class="panel loop">
   <div class="head">
-    <div class="eyebrow">01 · 建模循环 · Modeling loop</div>
-    <h2>Score-gated · 不渲染 · 自动迭代</h2>
+    <div class="kicker">第一阶段 · 建模循环</div>
+    <h2 class="serif">不渲染 · 打分 · 自动迭代</h2>
   </div>
 
   <div class="card s0">
     <div class="num">0</div>
-    <h3>开工前提示词 <span class="en">Pre-work prompt</span></h3>
-    <p>输出详细开工提示词（结构 · 细节 · 材质与烘焙 · 技术规格 · 验收标准），等确认后开始。</p>
+    <h3>开工前提示词<span class="note">确认后才开始</span></h3>
+    <p>输出详细开工提示词：结构、细节、材质与烘焙、技术规格、验收标准。</p>
   </div>
 
   <div class="card s1">
     <div class="num">1</div>
-    <h3>建模 <span class="en">Modeling — no renders</span></h3>
-    <p>建模阶段<b>不渲染</b>：只用数据与视口级检查，效率优先。</p>
-    <div class="chips"><span class="chip">面数 / 边界</span><span class="chip">法线 / UV</span><span class="chip">材质槽</span><span class="chip">headless 断言</span><span class="chip">线框 / 实体截图</span></div>
+    <h3>建模<span class="note">本阶段不渲染</span></h3>
+    <p>只用数据与视口检查，效率优先。</p>
+    <div class="chips"><span class="chip">面数 · 边界</span><span class="chip">法线 · UV</span><span class="chip">材质槽</span><span class="chip">脚本断言</span><span class="chip">线框 · 实体截图</span></div>
   </div>
 
   <div class="card s2">
     <div class="num">2</div>
-    <h3>打分 <span class="en">Score 0–10</span></h3>
-    <p>写下分数与具体缺陷（哪里、什么问题），不写空泛结论。</p>
-    <div class="chips"><span class="chip">轮廓 / 比例</span><span class="chip">几何细节</span><span class="chip">材质 / UV</span><span class="chip">光照就绪</span><span class="chip">导出就绪</span></div>
+    <h3>打分<span class="note">0 到 10 分</span></h3>
+    <p>写清分数与具体缺陷：哪里、什么问题，不写空泛结论。</p>
+    <div class="chips"><span class="chip">轮廓 · 比例</span><span class="chip">几何细节</span><span class="chip">材质 · UV</span><span class="chip">光照就绪</span><span class="chip">导出就绪</span></div>
   </div>
 
-  <div class="decision">score &lt; 8 ?<span>→ 迭代 or 停止</span></div>
+  <div class="decision">评分不到 8 分？</div>
 
   <div class="card fix">
-    <span class="tag">&lt; 8 分</span>
+    <span class="tag hot">不到 8 分</span>
     <h3>优化建议 + 联网搜索</h3>
     <ul>
-      <li>模型具体修改：部件 / 问题 / 目标数值</li>
-      <li>联网搜索：技法、参考、参数范围、常见坑</li>
+      <li>模型具体修改：部件、问题、目标数值</li>
+      <li>联网搜索：技法、参考、参数、常见坑</li>
       <li>建议 + 搜索结论 → <b>下一轮提示词</b></li>
     </ul>
-    <div class="auto">↺ 自动回到 ① 建模迭代 · 无需人工干预（除非特殊情况）</div>
+    <div class="auto">↺ 自动回到建模继续迭代 · 无需人工干预（除非特殊情况）</div>
   </div>
 
   <div class="card stop">
-    <span class="tag">≥ 8 分</span>
+    <span class="tag cool">8 分及以上</span>
     <h3>停止循环</h3>
     <div class="big serif">8+</div>
     <p>等待下一轮需求</p>
   </div>
 
-  <svg class="wires" width="900" height="796" viewBox="0 0 900 796">
-    <!-- 0 -> 1 -->
-    <line x1="520" y1="194" x2="520" y2="220" stroke="#C9C4B5" stroke-width="2"/>
-    <path d="M512 212 L520 224 L528 212" fill="none" stroke="#C9C4B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- 1 -> 2 -->
-    <line x1="520" y1="334" x2="520" y2="360" stroke="#C9C4B5" stroke-width="2"/>
-    <path d="M512 352 L520 364 L528 352" fill="none" stroke="#C9C4B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- 2 -> decision -->
-    <line x1="520" y1="470" x2="520" y2="488" stroke="#C9C4B5" stroke-width="2"/>
-    <path d="M512 480 L520 492 L528 480" fill="none" stroke="#C9C4B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- decision -> branches -->
-    <line x1="520" y1="540" x2="520" y2="556" stroke="#C9C4B5" stroke-width="2"/>
-    <line x1="354" y1="556" x2="760" y2="556" stroke="#C9C4B5" stroke-width="2"/>
-    <line x1="354" y1="556" x2="354" y2="562" stroke="#C9C4B5" stroke-width="2"/>
-    <path d="M346 554 L354 566 L362 554" fill="none" stroke="#C9C4B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="760" y1="556" x2="760" y2="562" stroke="#C9C4B5" stroke-width="2"/>
-    <path d="M752 554 L760 566 L768 554" fill="none" stroke="#C9C4B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- loop back: fix card left -> up -> into modeling card left -->
-    <path d="M140 670 L100 670 Q84 670 84 654 L84 299 Q84 283 100 283 L128 283" fill="none" stroke="#D97757" stroke-width="2.4" stroke-dasharray="7 7" stroke-linecap="round"/>
-    <path d="M120 274 L136 283 L120 292" fill="none" stroke="#D97757" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <svg class="wires" width="900" height="820" viewBox="0 0 900 820">
+    <line x1="520" y1="198" x2="520" y2="222" stroke="#CFC9B9" stroke-width="2"/>
+    <path d="M512 214 L520 226 L528 214" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="520" y1="340" x2="520" y2="364" stroke="#CFC9B9" stroke-width="2"/>
+    <path d="M512 356 L520 368 L528 356" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="520" y1="478" x2="520" y2="498" stroke="#CFC9B9" stroke-width="2"/>
+    <path d="M512 490 L520 502 L528 490" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="520" y1="552" x2="520" y2="566" stroke="#CFC9B9" stroke-width="2"/>
+    <line x1="354" y1="566" x2="760" y2="566" stroke="#CFC9B9" stroke-width="2"/>
+    <line x1="354" y1="566" x2="354" y2="574" stroke="#CFC9B9" stroke-width="2"/>
+    <path d="M346 566 L354 578 L362 566" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="760" y1="566" x2="760" y2="574" stroke="#CFC9B9" stroke-width="2"/>
+    <path d="M752 566 L760 578 L768 566" fill="none" stroke="#CFC9B9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 682 L100 682 Q84 682 84 666 L84 341 Q84 325 100 325 L128 325" fill="none" stroke="#D97757" stroke-width="2.4" stroke-dasharray="7 7" stroke-linecap="round"/>
+    <path d="M120 316 L136 325 L120 334" fill="none" stroke="#D97757" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
   <div class="loopnote">下一轮提示词 · 自动迭代</div>
 </div>
 
-<!-- ============ RIGHT: render pass ============ -->
+<!-- 右：完工后 -->
 <div class="panel render">
   <div class="head">
-    <div class="eyebrow dark">02 · 完工后 · Render pass</div>
-    <h2>全力渲染提示词</h2>
-    <div class="sub">建模完成后再写，按工程定制，交给渲染阶段执行。</div>
+    <div class="kicker" style="color:var(--coral-deep)">第二阶段 · 完工后</div>
+    <h2 class="serif">全力渲染提示词</h2>
+    <div class="sub">建模完成后单独输出，按工程定制。</div>
   </div>
 
   <div class="rcard prompt">
-    <div class="rl">Final render-quality prompt</div>
-    <h3>把观感拉满的清单（按场景取用）</h3>
-    <div class="row"><div class="k">物理水体</div><div class="v">平面 / 光线追踪反射、折射、吸收、泡沫、波纹、地面积水膜、玻璃雨痕</div></div>
-    <div class="row"><div class="k">大气</div><div class="v">体积雾、光柱（丁达尔效应）、尘埃、Bloom 光晕、霾层、天空散射</div></div>
+    <div class="rl">提示词里写什么 · 按场景取用</div>
+    <h3>画质拉满清单</h3>
+    <div class="row"><div class="k">物理水体</div><div class="v">平面反射与光线追踪反射、折射、吸收、泡沫、波纹、地面积水膜、玻璃雨痕</div></div>
+    <div class="row"><div class="k">大气效果</div><div class="v">体积雾、丁达尔光柱、尘埃、光晕、霾层、天空散射</div></div>
     <div class="row"><div class="k">表面材质</div><div class="v">全分辨率贴图、粗糙度变化、清漆、法线细节、贴花、磨损风化</div></div>
-    <div class="row"><div class="k">光线</div><div class="v">HDRI + 太阳 / 天空、反弹光、实用光源、软阴影、发光招牌、曝光与白平衡</div></div>
-    <div class="row"><div class="k">相机与后期</div><div class="v">景深、运动模糊、镜头畸变 / 暗角、胶片颗粒、调色、眩光</div></div>
-    <div class="row"><div class="k">写清执行信息</div><div class="v">场景路径、相机列表、分辨率 / 采样、要开的特效与参数、验收标准</div></div>
+    <div class="row"><div class="k">光线照明</div><div class="v">环境光贴图、太阳与天空、反弹光、实用光源、软阴影、发光招牌、曝光与白平衡</div></div>
+    <div class="row"><div class="k">相机后期</div><div class="v">景深、运动模糊、镜头畸变与暗角、胶片颗粒、调色、眩光</div></div>
+    <div class="row"><div class="k">执行信息</div><div class="v">场景路径、相机列表、分辨率与采样、要开的特效与参数、验收标准</div></div>
   </div>
 
-  <svg class="wires" width="540" height="796" viewBox="0 0 540 796">
-    <line x1="270" y1="504" x2="270" y2="522" stroke="#D9A98F" stroke-width="2.4"/>
-    <path d="M261 516 L270 530 L279 516" fill="none" stroke="#D9A98F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <svg class="wires" width="540" height="820" viewBox="0 0 540 820">
+    <line x1="270" y1="514" x2="270" y2="532" stroke="#DDA98F" stroke-width="2.4"/>
+    <path d="M261 526 L270 540 L279 526" fill="none" stroke="#DDA98F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
 
   <div class="rcard renderpass">
-    <div class="rl" style="color:#F3B79F">Render</div>
-    <h3>渲染 · 全力加载画质</h3>
-    <div class="row"><div class="k">引擎</div><div class="v">Blender Cycles / Eevee · Three.js · Unity</div></div>
+    <div class="rl">渲染阶段</div>
+    <h3>全力加载画质</h3>
+    <div class="row"><div class="k">引擎</div><div class="v">Blender Cycles 与 Eevee、Three.js、Unity</div></div>
     <div class="row"><div class="k">验收</div><div class="v">对照参考图检查可见效果，再交付</div></div>
   </div>
 
   <div class="rfoot">渲染是独立阶段：建模循环里不渲染、不悄悄切到渲染；完工后把提示词交给渲染阶段执行。</div>
 </div>
 
-<footer><b>3d-art-quality</b> · score-gated modeling loop → full-quality render prompt · 建模不渲染，8 分过关，完工全力渲染</footer>
+<footer><b>3d-art-quality</b> · 核心编排 · 建模不渲染，8 分过关，完工全力渲染</footer>
 
 </body>
 </html>

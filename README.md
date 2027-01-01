@@ -4,7 +4,7 @@
 
 > 一份给 AI 助手读的 3D 美术质量手册：先白模/比例，再几何与材质，再光照与后期，最后渲染对照迭代——不靠一个"秘诀"，靠四层叠加。
 >
-> 本 skill 仍在持续优化中：后续可能会把内嵌的参考项目打通/融合以减少体积，也可能会继续补充优秀的项目。
+> 本 skill 仍在持续优化中：后续可能会把参考项目打通/融合以减少体积，也可能会继续补充优秀的项目。
 
 ---
 
@@ -137,7 +137,6 @@ Edinburgh Through-the-Lens（w1379）— 街景尺度的写实技术栈与重开
 
 ## Core orchestration
 
-![Core orchestration: no renders while modeling → score-gated iteration → full-quality render](assets/core-loop.png)
 
 1. **No renders while modeling** (efficiency first): verify with data and viewport-level checks only — counts/bounds, normals/UVs, material slots, headless asserts, wireframe/solid captures; do not start Cycles/Eevee/Three.js renders.
 2. **Score the built model 0–10** against silhouette/proportion, geometry detail, material/UV readiness, lighting readiness and export readiness; write the score and the specific defects (what and where), not a vague verdict.
@@ -145,7 +144,6 @@ Edinburgh Through-the-Lens（w1379）— 街景尺度的写实技术栈与重开
 4. **Score ≥ 8 → stop the loop** and wait for the next requirement; keep a loop log (round, score, top defects, what changed, what was searched).
 5. **Project finished → write a separate "render at full quality" prompt** tailored to the project: physical water reflections, bloom/halos, mist and Tyndall light shafts, textures/materials, HDRI/lighting, camera and post; include scene path, cameras, resolution/samples, effects to enable and the acceptance check. Hand it to the render pass — the modeling loop never silently switches to rendering.
 
-Diagram source: `assets/core-loop.html` (Claude-style HTML; re-screenshot over `assets/core-loop.png` after editing).
 
 > This skill is still being refined: the reference projects may later be connected or merged to reduce size, and more good projects may be added.
 
