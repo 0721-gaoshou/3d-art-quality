@@ -88,7 +88,6 @@ node scripts/fetch-references.mjs edinburgh --assets   # 顺带运行 tools/asse
 | [anime-pilot](https://github.com/andrewtdiz/anime-pilot) | Andrew DiZenzo（andrewtdiz） | MIT（`prompt/` 参考图除外，仅本地拉取使用） | `references/anime-pilot/` |
 | [anime-character-studio](https://github.com/ycwdjb599-hub/anime-character-studio) | TY（ycwdjb599-hub） | MIT 仅限 skill 文件；示例美术/渲染/模型不在授权内 | `references/anime-character-studio/` |
 | 开源 Blender skills | arjun988、EL4CTEO、capybala18、ProfRino、grapeot | 见来源表（部分无许可，仅取思路） | 蒸馏进 `SKILL.md` 与各 references |
-| Windpost（本地参考项目） | 丰川祥子 | 仅本地引用，未再分发 | `SKILL.md` 中的脚本路径参考 |
 
 逐项 commit、许可、收录/省略清单、**作者·来源·灵感**表见 [`references/sources-and-licenses.md`](references/sources-and-licenses.md)。规则与蒸馏笔记均为自行改写；拉取到本地的项目文件保留其上游 `LICENSE` / `NOTICE` / `THIRD_PARTY.md`。
 
@@ -127,7 +126,7 @@ node scripts/fetch-references.mjs edinburgh --assets   # 顺带运行 tools/asse
 
 ## 致谢 / Credits
 
-Edinburgh Through-the-Lens（w1379）— 街景尺度的写实技术栈与重开验证；TreeGen Studio（SamG-Coder）— 植被生成套件；Humanoit（Avetis Zakharyan）— 角色编辑器工艺、相似度判定与引擎导出；anime-pilot（Andrew DiZenzo）— 代码化动漫角色与卡通着色；anime-character-studio（TY）— Blender 动漫角色工作流；arjun988、EL4CTEO、capybala18、ProfRino、grapeot — 早期 Blender skill 规则；Windpost 项目 — 原始管线与角色脚本。本技能在整理与蒸馏过程中使用了 AI 助手 Capy 的协助。
+Edinburgh Through-the-Lens（w1379）— 街景尺度的写实技术栈与重开验证；TreeGen Studio（SamG-Coder）— 植被生成套件；Humanoit（Avetis Zakharyan）— 角色编辑器工艺、相似度判定与引擎导出；anime-pilot（Andrew DiZenzo）— 代码化动漫角色与卡通着色；anime-character-studio（TY）— Blender 动漫角色工作流；arjun988、EL4CTEO、capybala18、ProfRino、grapeot — 早期 Blender skill 规则。本技能在整理与蒸馏过程中使用了 AI 助手 Capy 的协助。
 
 ---
 

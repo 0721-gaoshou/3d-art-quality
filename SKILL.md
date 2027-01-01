@@ -1,6 +1,6 @@
 ---
 name: 3d-art-quality
-description: Make 3D scenes, models, and props look finished instead of rough or blocky, in Three.js, Blender, or Unity. Use when building or improving 3D visuals, procedural modeling, stylized architecture, props, vegetation, trees, characters, materials, textures, UV, lighting, or when a 3D result looks flat, plastic, or low-detail. Before starting a new 3D task, output a detailed pre-work prompt and wait for user confirmation. Distilled from the Windpost project and the reference projects under references/ (Edinburgh Through-the-Lens, TreeGen Studio, Humanoit, anime-pilot, anime-character-studio) plus open-source Blender skills; supports multi-.blend project hierarchies.
+description: Make 3D scenes, models, and props look finished instead of rough or blocky, in Three.js, Blender, or Unity. Use when building or improving 3D visuals, procedural modeling, stylized architecture, props, vegetation, trees, characters, materials, textures, UV, lighting, or when a 3D result looks flat, plastic, or low-detail. Before starting a new 3D task, output a detailed pre-work prompt and wait for user confirmation. Distilled from the reference projects under references/ (Edinburgh Through-the-Lens, TreeGen Studio, Humanoit, anime-pilot, anime-character-studio) plus open-source Blender skills; supports multi-.blend project hierarchies.
 ---
 
 # 3D Art Quality
@@ -24,8 +24,8 @@ A finished 3D look comes from four layers stacked together, not from one trick. 
    - In Three.js: `renderer.toneMapping = ACESFilmicToneMapping`, `scene.environment` (HDR/RoomEnvironment), shadow-casting directional light, `EffectComposer` with Bloom/SSAO, fog, and a sky.
    - In Blender previews: Eevee/Cycles with HDRI, sun + sky, AO, and a real camera angle — not solid viewport shading.
 4. **Iteration loop**
-   - Iterate in fast loops. While modeling, do **not** render — use data and viewport-level checks only (see "Modeling loop: score-gated, no renders" below). Renders belong to the look-dev/render pass: render → look at the screenshot → fix → re-render. Windpost's tree-quality results came from many rounds (a stylized-tree project of the user's took 23 scripts and an 89 MB `.blend`).
-   - Keep QA notes and compare against a reference image (`refs/docs/target.md` in Windpost was an AI-generated concept image used only as art direction).
+   - Iterate in fast loops. While modeling, do **not** render — use data and viewport-level checks only (see "Modeling loop: score-gated, no renders" below). Renders belong to the look-dev/render pass: render → look at the screenshot → fix → re-render. Good results come from many rounds, not one pass.
+   - Keep QA notes and compare against a reference image used only as art direction (never as a geometry source).
    - Keep a trial-shot table (Edinburgh's `docs/process.md` logs 90 rounds: round, what was checked, what changed) and a reopen receipt (`src/verify.py` reopens the saved `.blend` and asserts counts, cameras and packed assets against a manifest, writing a JSON with the file SHA-256).
 
 ## Reference projects (fetched on first run)
@@ -74,7 +74,7 @@ The **TreeGen Studio v2.33.0** project (SamG-Coder/ProcThreeTree, MIT) is **not 
 - **Interactive:** install `plugins/blender/treegen.py` as an add-on, set its *Engine kit folder* to the kit root (the folder with `scripts/` and `dist/`), start the bridge (`node scripts/bridge.js` or the add-on's *Start the Studio bridge with Blender*), open **exactly `http://127.0.0.1:47831/blender`** (the bare host or a trailing slash returns 403 — Chromium shows it as “127.0.0.1 拒绝访问 / 你没有查看此页面的权限”), then Blender `N → TreeGen → Import current tree`. One Studio tab per editor; a `file://` Studio tab cannot use the bridge.
 - **Exports:** `.treegen` (engine plugins + Blender import; 1–6 mesh levels, tint, ORM maps, wind, capsules), `-nanite.treegen` (Unreal), PTT1 (single mesh level), GLB/FBX/OBJ ZIP/USDZ/PLY. Blender always receives static meshes (wind weights in the `Tree wind` attribute).
 - **Reference matching (v2.33):** Studio *Draw branches* (`B`) → Picture / Heat map / Match colours / Crown shape: Picture; agent tools `treegen_reference`, `treegen_draw`, `treegen_card`.
-- **Fallback (only for the special requirements above):** when a bespoke silhouette, a tiny budget or a fully script-generated pipeline matters more than species fidelity, hand-rolled layered card generators (Kiyomizu-dera / Windpost style) still apply — see the vegetation checklist below.
+- **Fallback (only for the special requirements above):** when a bespoke silhouette, a tiny budget or a fully script-generated pipeline matters more than species fidelity, hand-rolled layered card generators (Kiyomizu-dera style) still apply — see the vegetation checklist below.
 
 ## Reference tool: Humanoit (character editor, fetched on first run)
 
@@ -255,7 +255,6 @@ Use this as the executable checklist for layer 2. The goal is not "more maps" �
 - Static/stop-motion figures: pose with an armature or direct mesh; keep silhouette readable; if multiple poses are needed, use shape keys or separate meshes rather than complex rigs.
 - Preserve skins on export; static surface-color bakes may be usable, but pose-dependent self-shadow bakes are not valid for arbitrary deformation; native toon/outlines may need reconstruction in the consumer.
 - Evidence tiers: report separately — (1) documentation/integrity checks, (2) rig/inverse-bind/topology/posed-vertex checks, (3) synthetic landmark replay, (4) mock capture lifecycle, (5) real detector empty-frame smoke, (6) positive fixture through real detector/controller/mapper/reloaded mesh, (7) authorized live-person/device tests, (8) user approval. Do not collapse into one pass/fail claim.
-- Windpost reference: `Tools/Deepwork/rigging.py` for a mechanical rigging example; `Tools/Characters/build.sh` for the character build pipeline. Inspect before reuse; these are project-specific.
 
 ## Style notes
 
@@ -315,8 +314,8 @@ Valid request pattern: "only change rendering — do not touch models, framing, 
    - Skip this gate only for a tiny fix or when the user explicitly says to start without review; state that you are skipping it.
 1. **Check existing assets first** — prefer editing existing assets over building from scratch:
    - A local asset library (VRoid characters, Quaternius outfits/animations/weapons, PolyHaven environment/HDR)
-   - The Windpost project's `ArtSource/` and `Assets\Resources\Models\` for reference models
-2. **Architecture / props / vegetation** — write Blender Python generator scripts (see Windpost `Tools/Architecture/`, `Tools/Botany/`), bake to GLB with vertex AO, vertex colors, and textures; export LODs. For street-scale or many-thousand-object scenes, use the Edinburgh pattern: prepare per-district geometry caches in CPython → assemble in Blender → reopen and assert (`references/edinburgh-distilled.md` §1).
+   - The project's own asset folders (`ArtSource/`, `Assets/Resources/Models/`) for reference models
+2. **Architecture / props / vegetation** — write Blender Python generator scripts (see the checklists and folder conventions in this skill), bake to GLB with vertex AO, vertex colors, and textures; export LODs. For street-scale or many-thousand-object scenes, use the Edinburgh pattern: prepare per-district geometry caches in CPython → assemble in Blender → reopen and assert (`references/edinburgh-distilled.md` §1).
 3. **Characters** — see "Characters and creatures" above. Realistic humanoids: use VRoid/Quaternius assets and modify; stylized/stop-motion/creatures: procedural bpy is viable with heavy iteration.
 4. **Model without rendering** — build geometry and materials, verify with data and viewport-level checks, then run the score-gated modeling loop below (no renders while modeling; efficiency first).
 5. **Render pass** — once the model scores ≥ 8, write the final render-quality prompt (below) and render in the target engine — Blender Cycles/Eevee, Three.js or Unity with the lighting/post stack above — capturing screenshots and comparing with the reference before calling it done.
@@ -349,7 +348,7 @@ Example (abridged, forest cabin):
 
 ```text
 【开工前提示词 · 森林木屋】
-资产/目标：用 Blender bpy 程序化制作温馨手作微缩感的森林木屋，参考 Windpost 管线，先白模确认比例再迭代。
+资产/目标：用 Blender bpy 程序化制作温馨手作微缩感的森林木屋，先白模确认比例再迭代。
 风格与参考：原木+红瓦暖色主调，青绿百叶/檐沟点缀；避免积木感和塑料感，保留手工切割、轻微不规则、苔藓与磨损。
 结构：5.2×4.0 m 原木墙、石基、陡坡瓦顶（脊 6.25 m）、烟囱（7.0 m）、门廊、老虎窗、檐沟、椭圆底座（rx 5.35 / ry 4.95）。
 细节：逐块石料/搭接瓦、门把手、花环、花箱、柴堆、木桶、“松林木屋”招牌、灯笼、常春藤、蘑菇、草丛、石头、地毯、花盆、窗帘与猫剪影。
@@ -669,7 +668,7 @@ The repository ships rules, scripts and templates only. Each `references/<name>/
 
 - A `.blend` template is an editable scene/asset master: geometry, materials, modifiers, collections, pivots, LOD visibility, render settings. Use it when you want to fork a finished look or append existing parts.
 - A `.py` generator is a procedure: parameters, seeds, helper libraries, rebuild/batch. Use it when you need reproducibility, parameter sweeps, or clean diffs.
-- Windpost's `ArtSource/*.blend` are generated masters from `Tools/` Python scripts, not clean starter templates: they may have many objects/materials, no collections, project-specific `WP_*` pivots/`Tint` vertex colors, and no packed textures. Treat them as reference/source assets; copy to your project, rename, clean up, and check the repo license before redistribution. For a reusable starter, use a cleaned `.blend` template (like `examples/blend/`) or adapt the generator.
+- Generated `ArtSource/*.blend` masters from project `Tools/` scripts are not clean starter templates: they may have many objects/materials, no collections, project-specific pivots/`Tint` vertex colors, and no packed textures. Treat them as reference/source assets; copy to your project, rename, clean up, and check the license before redistribution. For a reusable starter, use a cleaned `.blend` template (like `examples/blend/`) or adapt the generator.
 
 ## Open-source Blender skills and sources
 
@@ -688,47 +687,4 @@ Further reading (not cloned/read here): `ifBars/blender-agent-studio`, `sandrasc
 
 License rule: keep the source URL and license in `references/sources-and-licenses.md`; do not paste unlicensed repository text into this skill. Distilled rules are rewritten in our own words.
 
-**Credits and inspiration** (full author/source/inspiration table in `references/sources-and-licenses.md`): Edinburgh Through-the-Lens (w1379) for the street-scale realism stack and verification; TreeGen Studio (SamG-Coder) for the vegetation kit; Humanoit (Avetis Zakharyan / azakhary) for character-editor craft, likeness discipline and engine-export notes; anime-pilot (Andrew DiZenzo) for anime-in-code and toon shading; anime-character-studio (TY / ycwdjb599-hub) for the Blender anime-character workflow; arjun988, EL4CTEO, capybala18, ProfRino, grapeot for earlier Blender skill rules; and the local Windpost project for the original pipeline and character scripts. Fetched files keep their upstream licenses.
-
-## Read the Windpost project when you need concrete code
-
-Path: the local Windpost project (for the Edinburgh reference project, fetch and use `references/edinburgh-through-the-lens/` — see "Reference project" above and `references/edinburgh-distilled.md`; for trees and foliage, the fetched TreeGen Studio project in `references/treegen-studio/` with `references/treegen-distilled.md` is the first stop).
-
-Read only the files needed for the current task; the project is ~268 MB and ~20k lines of generator scripts. Do not load the whole project.
-
-### Architecture / buildings
-
-- Mesh helpers, blocks, bevels, placement: `Tools/Architecture/geo.py`
-- Building generators: `Tools/Architecture/houses.py`, `roof.py`, `joinery.py`, `details.py`, `palette.py`, `build.py`, `verify.py`
-- Special structures: `Tools/Architecture/windmill.py`, `belfry.py`, `beacon.py`, `annex.py`, `court.py`, `wheel.py`, `window_scene.py`, `studio.py`
-- Art direction and budgets: `docs/architecture.md`, `refs/docs/architecture.md`
-
-### Vegetation / botany
-
-- Tree generator kit (fetched on first run, MIT): `references/treegen-studio/` — CLI `dist/blender/generator.cjs`, Blender add-on `plugins/blender/treegen.py`, bridge `scripts/bridge.js`, species `dist/blender/species.json`, recipes `docs/files/trees/*.json`; usage and gotchas in `references/treegen-distilled.md`.
-- Generators: `Tools/Botany/fir.py`, `flora_mesh.py`, `orchard.py`, `outcrop.py`, `riparian.py`, `wetland.py`, `wildflowers.py`, `nest.py`
-- Build/check/preview: `Tools/Botany/build.py`, `check.py`, `preview.py`
-- Docs: `docs/botany.md`, `refs/docs/botany.md`
-
-### Characters / creatures
-
-- Character pipeline: `Tools/Characters/atelier.py`, `tailoring.py`, `headwear.py`, `insignia.py`, `satchel.py`, `trades.py`, `board.py`, `portrait.py`, `studio.py`, `distant.py`, `tabby.py`, `wildlife.py`
-- Build/verify: `Tools/Characters/build.sh`, `verify.py`
-- Docs: `docs/characters.md`, `refs/docs/characters.md`, `docs/trades.md`, `refs/docs/trades.md`
-
-### Baking / export / QA
-
-- Bake pipeline (vertex AO, palette, LOD, packing): `Tools/bake.py`, `Tools/bake.sh`
-- Verification/compare/receipts: `Tools/verify.sh`, `Tools/compare.py`, `Tools/receipts.py`, `Tools/encode.py`, `Tools/encode-run.py`, `Tools/studies.py`
-- QA docs: `docs/qa-world.md`, `docs/qa/physics.txt`, `refs/docs/materials.md`
-
-### Shaders / rendering
-
-- URP shaders: `Assets/Resources/Shaders/Enamel.shader`, `Meadow.shader`, `Lake.shader`, `LakeLight.hlsl`, `AlpineSky.shader`, `Drift.shader`, `Contact.shader`, `Guide.shader`
-- Design/art direction: `docs/design/unity-edition.md`, `docs/design/studio.md`, `docs/design/nightmail-art.md`, `refs/docs/target.md`
-
-### Rigging / animation
-
-- Rigging/mechanical reference: `Tools/Deepwork/rigging.py`, `build.py`, `verify.py`, `workings.py`, `gallery.py`, `README.md`
-- Character build scripts: `Tools/Characters/build.sh`
-- Note: inspect the target rig before reusing; these are project-specific examples, not a generic rig library.
+**Credits and inspiration** (full author/source/inspiration table in `references/sources-and-licenses.md`): Edinburgh Through-the-Lens (w1379) for the street-scale realism stack and verification; TreeGen Studio (SamG-Coder) for the vegetation kit; Humanoit (Avetis Zakharyan / azakhary) for character-editor craft, likeness discipline and engine-export notes; anime-pilot (Andrew DiZenzo) for anime-in-code and toon shading; anime-character-studio (TY / ycwdjb599-hub) for the Blender anime-character workflow; arjun988, EL4CTEO, capybala18, ProfRino, grapeot for earlier Blender skill rules. Fetched files keep their upstream licenses.
