@@ -8,12 +8,29 @@
 
 ---
 
+## 核心逻辑（Core orchestration）
+
+![核心逻辑：建模不渲染 → 打分迭代 → 完工全力渲染](assets/core-loop.png)
+
+1. **建模阶段不渲染**（效率优先）：只用数据与视口级检查——面数/边界、法线/UV、材质槽、headless 断言、线框/实体截图；不启动 Cycles/Eevee/Three.js 渲染。
+2. **建好打分 0–10**：按轮廓比例、几何细节、材质/UV、光照就绪、导出就绪打分，并写清具体缺陷（哪里、什么问题），不写空泛结论。
+3. **< 8 分 → 自动迭代**：给出模型优化建议 + **联网搜索**（技法、参考、参数范围、常见坑），把「建议 + 搜索结论」当成下一轮提示词，自动回到建模；无需人工干预，除非特殊情况（缺资产/凭据、破坏性或花钱的选择、需求不明）。
+4. **≥ 8 分 → 停止循环**，等待下一轮需求；保留循环日志（轮次、分数、主要缺陷、改了什么、搜了什么）。
+5. **工程完工 → 单独输出「全力渲染提升画质」提示词**：按工程定制物理水体反射、光晕/雾气/丁达尔光柱、贴图材质、HDRI/光线、相机与后期等，写清场景路径、相机、分辨率/采样、要开的特效与验收标准，交给渲染阶段执行——建模循环里不悄悄切到渲染。
+
+图示源文件：`assets/core-loop.html`（Claude 风格 HTML，改文案后用浏览器截图覆盖 `assets/core-loop.png` 即可）。
+
+---
+
 ## 目录结构
 
 ```text
 3d-art-quality/
 ├── SKILL.md                          # 核心规则（始终加载）：四层质量观、几何/材质/光照/角色/导出检查表、建模循环、工作流与提示词模板
 ├── README.md                         # 本文件
+├── assets/
+│   ├── core-loop.html                # 核心编排图示（HTML 源文件）
+│   └── core-loop.png                 # 核心编排图示（README 用图）
 ├── scripts/
 │   └── fetch-references.mjs          # 首次运行：按固定 commit 拉取 5 个参考项目到 references/<name>/
 ├── examples/blend/                   # Blender 模板
@@ -117,6 +134,18 @@ Edinburgh Through-the-Lens（w1379）— 街景尺度的写实技术栈与重开
 ## English
 
 **A skill that makes 3D scenes, models and props look finished instead of rough or blocky.** Works with Blender (bpy scripts), Three.js and Unity. `SKILL.md` holds the core rules (four layers: geometry detail, baked data + materials, lighting and post-processing, iteration loop; checklists for geometry, materials, characters, rigging, LOD and export; the score-gated modeling loop; workflow and a pre-work prompt template). `references/` holds the distilled notes and one INDEX per reference project; `examples/blend/` holds two openable Blender templates.
+
+## Core orchestration
+
+![Core orchestration: no renders while modeling → score-gated iteration → full-quality render](assets/core-loop.png)
+
+1. **No renders while modeling** (efficiency first): verify with data and viewport-level checks only — counts/bounds, normals/UVs, material slots, headless asserts, wireframe/solid captures; do not start Cycles/Eevee/Three.js renders.
+2. **Score the built model 0–10** against silhouette/proportion, geometry detail, material/UV readiness, lighting readiness and export readiness; write the score and the specific defects (what and where), not a vague verdict.
+3. **Score < 8 → iterate automatically**: concrete model fixes + a **web search** (techniques, references, parameter ranges, known pitfalls); feed the suggestions + findings as the next round's prompt and go back to modeling — no human intervention unless there is a real blocker (missing asset/credential, destructive or spend-bearing choice, ambiguous requirement).
+4. **Score ≥ 8 → stop the loop** and wait for the next requirement; keep a loop log (round, score, top defects, what changed, what was searched).
+5. **Project finished → write a separate "render at full quality" prompt** tailored to the project: physical water reflections, bloom/halos, mist and Tyndall light shafts, textures/materials, HDRI/lighting, camera and post; include scene path, cameras, resolution/samples, effects to enable and the acceptance check. Hand it to the render pass — the modeling loop never silently switches to rendering.
+
+Diagram source: `assets/core-loop.html` (Claude-style HTML; re-screenshot over `assets/core-loop.png` after editing).
 
 > This skill is still being refined: the reference projects may later be connected or merged to reduce size, and more good projects may be added.
 

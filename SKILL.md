@@ -362,7 +362,7 @@ Example (abridged, forest cabin):
 
 ## Modeling loop: score-gated, no renders
 
-Modeling is a fast, render-free pass. Rendering is a separate pass with its own prompt (next section).
+Modeling is a fast, render-free pass. Rendering is a separate pass with its own prompt (next section). Diagram: `assets/core-loop.png` (source `assets/core-loop.html`).
 
 1. **No renders while modeling.** Do not start Cycles/Eevee/Three.js renders, screenshots or preview videos during the modeling pass — they are slow and hide progress. Build and check geometry, materials, UVs, normals, counts and bounds with data checks, asserts, headless scripts and (if cheap) solid/wireframe viewport captures. Efficiency first: many small verified steps beat one long render.
 2. **Score the built model (0–10).** When the model is assembled, score it against this skill's checklists — silhouette and proportion, geometry detail (bevels, courses, trims, small props), material/UV readiness, lighting readiness, export readiness. Write the numeric score and the specific defects behind it (what and where), not a vague verdict.
@@ -622,6 +622,9 @@ For a multi-asset project, use one subfolder per asset under `ArtSource/` (`ArtS
 ```text
 3d-art-quality/
   SKILL.md                         # self-contained core; always load
+  assets/
+    core-loop.png                  # core-orchestration diagram (README): modeling loop → render prompt
+    core-loop.html                 # diagram source (Claude-style HTML)
   scripts/
     fetch-references.mjs           # first run: downloads the 5 reference projects into references/<name>/ at pinned commits
   references/
