@@ -209,11 +209,34 @@ function commonPrefix(names) {
   return names.every(n => n.split('/')[0] === first) ? first + '/' : '';
 }
 
-async function download(url) {
+async function download(url, {retries = 3, idleMs = 60000} = {}) {
   process.stdout.write(`  GET ${url}\n`);
-  const res = await fetch(url, {redirect: 'follow'});
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-  return Buffer.from(await res.arrayBuffer());
+  for (let attempt = 1; ; attempt++) {
+    const controller = new AbortController();
+    let timer = setTimeout(() => controller.abort(), idleMs);
+    try {
+      const res = await fetch(url, {redirect: 'follow', signal: controller.signal});
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+      const chunks = [];
+      let received = 0;
+      const reader = res.body.getReader();
+      for (;;) {
+        clearTimeout(timer);
+        timer = setTimeout(() => controller.abort(), idleMs);
+        const {done, value} = await reader.read();
+        if (done) break;
+        chunks.push(Buffer.from(value));
+        received += value.length;
+      }
+      clearTimeout(timer);
+      return Buffer.concat(chunks, received);
+    } catch (error) {
+      clearTimeout(timer);
+      if (attempt > retries) throw error;
+      console.log(`  retry ${attempt}/${retries} after: ${error.message}`);
+      await new Promise(resolve => setTimeout(resolve, 2000 * attempt));
+    }
+  }
 }
 
 async function flattenDir(dest, sub) {
