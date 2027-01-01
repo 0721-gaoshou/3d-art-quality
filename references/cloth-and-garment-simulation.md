@@ -4,7 +4,9 @@ Optional deep dive for `SKILL.md` (modeling loop → route rules; Characters →
 
 Distilled from the user's working notes (2026-01-02) plus the skill's existing assembly and headless rules. API names are Blender 4.x/5.x; starting bands are not asserted defaults — confirm on the installed build (`[p.identifier for p in mod.settings.bl_rna.properties]`, same for `mod.collision_settings`).
 
-## 1. Route choice: direct mesh or cloth simulation
+## 1. Route choice: direct mesh or human modeling craft
+
+Human modeling craft is the broader route: for drapery the reproducible core is cloth simulation, followed by human-style frame choice, cleanup, fold touch-ups and sculpting; hand-sculpted folds without simulation belong to the same craft route. The recipe below details the simulation-based craft route.
 
 Both routes end as Python code driving Blender; they differ in what the code does. AI default bias: without an explicit route it writes the simplest mesh that "looks like a skirt" — a scaled cone with a few manual wrinkles — because simulation needs parameter trials, repeated runs, screenshots, clipping checks and freezing. The route card overrides that bias.
 
