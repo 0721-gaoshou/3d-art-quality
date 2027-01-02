@@ -12,7 +12,7 @@ A finished 3D look comes from four layers stacked together, not from one trick. 
 1. **Geometry detail** — the biggest cause of "rough".
    - Do not assemble hero assets from raw Three.js primitives (`BoxGeometry`, `CylinderGeometry`, `SphereGeometry`). They have hard edges, no bevels, no micro-detail.
    - Generate geometry with Blender Python (`bpy`) scripts: bevels, modifiers, boolean cuts, lofted/swept profiles, individual tiles, stone courses, trim, joinery, small props.
-   - Budget: a hero building is 100k–225k triangles near, with a separate far LOD (~30–40% of the triangles). Small props are 30k–45k.
+   - Budget (upper limits, not targets): a hero building is up to 100k–225k triangles near, with a separate far LOD (~30–40% of the triangles); complex hero props up to 30k–45k; simple props stay low-poly (~0.5k–5k triangles). Do not inflate a simple object to reach a budget number.
    - Add the small stuff: gutters, chimneys, dormers, door/window frames, signs, mailboxes, crates, barrels, ivy, flowers, lanterns, grass tufts, rocks, mushrooms.
 2. **Baked data + materials** — see the Texture, UV and material checklist below.
    - Bake per-vertex AO (raycast against the mesh) into vertex color/alpha — contact shadows in crevices do more for perceived quality than any shader tweak.
@@ -113,7 +113,7 @@ The Blender-native **anime-character-studio** skill (ycwdjb599-hub/anime-charact
 - Block first: whitebox/blocking pass to lock silhouette, proportions, scale, footprint, and camera framing before detail. A bad silhouette cannot be saved by textures.
 - Structure before surface, minimal units first: decompose the asset into its smallest structural units before generating geometry (see "Route card" and "Anti-shortcut route rules" in the modeling loop; playbook in `references/structure-and-clipping-playbook.md`). One primitive must never stand in for a multi-part structure — a single closed Cube as a whole house, a scaled Cone as a skirt. Split what needs independent control (walls per side, wall segments around openings, door frame/panel/handle/hinge, window frame/glass/muntins/sill, roof halves/eaves/ridge, eyes, hair, clothing, weapons); merge what does not and state why. A Cube has six faces, but it is not a building structure.
 - Dimension-driven connection: place every part from computed dimensions and anchors (wall thickness, opening width/height, centre lines), not by eyeballing. Openings are truly open (wall split into left/right/top segments; a door is not pasted onto a solid wall); Booleans are a last resort. Overlaps are either eliminated or declared intentional insertions (e.g. a frame sunk 0.02–0.05 m into a wall to close gaps) with the distance stated; no large cross-penetration. Check duplicate vertices, overlapping/coincident faces and normals; verify wireframe, back and interior via data/rays (or captures only when the human asks for visual evidence) — a pretty render hides clipping.
-- Bevel and subdivision come last, in order: structure → align → openings → clipping check → small bevels → check again → subdivide. Bevels and subdivision do not replace real structure, and their widths/levels must not create new intersections.
+- Bevel and subdivision come last, in order: structure → align → openings → clipping check → small bevels → check again → subdivide. Bevels and subdivision do not replace real structure, and their widths/levels must not create new intersections. Subdivision is conditional, not default: simple objects and small props stay low-poly — use 1–2 bevel segments, weighted normals and smooth shading; reserve Subsurf (1–2 levels, inside the declared triangle budget) for close-up hero curved surfaces that need it. Declare per-object triangle caps on the route card and report counts against them; a budget is an upper limit, never a face-count target.
 - Author parts in a local frame — wall-local `(u, d, z)` for facades (u along the wall, d outward, z above datum), object-local for props — and seed every procedural element from a stable hash of its name/bounds (`blake2b`) so rebuilds are identical regardless of code order. Store per-face tone/age in float attributes (`Quarry`, `Patina`) rather than per-piece materials.
 - Hard-surface: bevel every visible hard edge; use weighted normals / smooth shading; keep bevel width proportional to scale (small props 1–5 mm, architecture 5–20 mm); avoid raw boxes/cylinders as final hero geometry.
 - Architecture: build structural logic — foundation, wall plates, roof pitch/overhang, rafters, trim, gutters, chimneys, dormers, door/window frames, joinery, stone courses. Add asymmetry and hand-cut variation.
@@ -135,7 +135,7 @@ These rules prevent the most common "exploded", mis-scaled or unverifiable proce
 - Directional parts (legs, beams, axles, braces, pipes, rails): build with `bmesh` from explicit start/end points and a cross-section; do not create a cylinder and rotate it with Euler angles. Euler order silently points parts along the wrong axis.
 - Apply scale immediately after setting it, inside loops: `obj.scale = (...); bpy.ops.object.transform_apply(scale=True)`. Do not wait until the end; `active_object` may change.
 - Derive spanning dimensions from measured neighbor bounds (`world_bounds()`), never from guessed constants. If a part must bridge A and B, measure A and B first.
-- Subdivision surface pulls geometry inward; overshoot target boundaries by 10–15% before applying subsurf, or use bevel for structural parts. Verify bounds after applying.
+- Subdivision surface (only when the route card calls for it) pulls geometry inward; overshoot target boundaries by 10–15% before applying subsurf, or use bevel for structural parts. Verify bounds after applying.
 - After each part, print world-space bounds and check every joint with `check_overlap()`; fix gaps before continuing. Also check evaluated bounds for stray vertices (a single vertex metres away shows as a bar across renders).
 
 ### Transforms, modifiers and scene organization
@@ -543,7 +543,7 @@ Pre-export gate: QA/optimization pass, transforms applied, textures packed, LOD 
 
 ### Performance
 
-- Budgets: hero building 100k–225k near, far LOD 30–40%; small props 30k–45k; characters/creatures sized to screen importance.
+- Budgets (upper limits, not targets): hero building 100k–225k near, far LOD 30–40%; complex hero props 30k–45k; simple props ~0.5k–5k; characters/creatures sized to screen importance. Do not inflate a simple object to hit a budget.
 - Draw calls: merge by material; keep material count reasonable; use vertex colors/atlases instead of many unique materials.
 - Textures: 2K hero, 1K mid, 512 far; pack ORM; avoid 4K on small props; compress (JPEG/PNG/WebP/KTX2) and consider Draco for geometry.
 - Alpha: minimize overdraw; use alpha cutout for foliage, alpha blend only for glass; sort transparent objects.
