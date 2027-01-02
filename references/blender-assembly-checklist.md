@@ -160,4 +160,4 @@ blender -b -P generate_scene.py -- --output scene.blend
 - Call `depsgraph.update()` before reading evaluated meshes or derived dimensions.
 - Do not assume removed APIs such as `Mesh.calc_normals()` exist in current Blender.
 - Never overwrite the master `.blend` from a generator by accident; write to an explicit/versioned path and export from a copy.
-- Derive cameras from actual scene bounds; aim with `(target - camera.location).to_track_quat("-Z", "Y")`; check framing, horizon and occlusion in the saved render.
+- Derive cameras from actual scene bounds; aim with `(target - camera.location).to_track_quat("-Z", "Y")`; when rendering (human request only), check framing, horizon and occlusion in the saved render.

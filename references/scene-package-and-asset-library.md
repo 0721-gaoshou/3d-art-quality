@@ -4,13 +4,15 @@ Optional deep dive for `SKILL.md`. Read this when a project will be iterated ove
 
 Distilled from `capybala18/capybala-bpy-skill` (MIT) and `EL4CTEO/blender-skills` (MIT).
 
+> Renders in this package flow run only when the human explicitly asks for them; the default modeling loop is render-free.
+
 ## 1. Scene package split (for multi-round projects)
 
 For a one-off small prop, a single `build_<asset>.py` is fine. For a medium/large or iterated project, split into a package so a change touches one file:
 
 ```text
 <Task>_pkg/
-  build.py          # entry: assemble + render; almost never edited
+  build.py          # entry: assemble (+ render only when the human asks); almost never edited
   config.py         # all tunable parameters: TASK, PRESET, OUT_DIR, CAMERA, PROPORTIONS, PLACEMENTS
   materials.py      # build_materials() -> name -> Material; all materials live here
   geometry.py       # make_xxx(mats) factories: build masters only, no placement

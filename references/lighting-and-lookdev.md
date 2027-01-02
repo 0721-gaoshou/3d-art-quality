@@ -2,6 +2,8 @@
 
 Optional deep dive for `SKILL.md`. Read this when a render looks flat/overexposed, when comparing materials, or before a presentation render.
 
+> Rendering is opt-in: this whole file applies only to a render pass the human explicitly asked for. The default modeling loop is render-free (no renders, no screenshots).
+
 Distilled from `EL4CTEO/blender-skills` (MIT) and `capybala18/capybala-bpy-skill` (MIT).
 
 ## 1. Studio / presentation lighting

@@ -99,7 +99,7 @@ Run on the **frozen mesh** (and on the pin group before simulating). Report numb
 - **Strain**: edge-length ratio current / initial (99th percentile within ~1.05–1.15 for woven cloth unless stretch is intended); catches over-long drops or too-soft settings.
 - **Topology/budget**: no NaN, no zero-area faces, triangle count after solidify/subdivision inside budget, manifold state as expected for a sheet with thickness.
 - **Determinism**: same build + params twice → max vertex delta ≤ ~0.1 mm; otherwise bake and record version. Freeze chosen frame and store `<asset>_cloth_params.json` (every setting above, frame range, frozen frame, Blender version, source script hash).
-- **Captures (viewport/solid/wireframe only — never a render during modeling)**: before simulation, mid-fall, frozen; front / side / back / under-skirt (interior); wireframe of the hem and pinned ring.
+- **Captures — human request only (never per round)**: when the human explicitly asks for visual evidence, capture viewport/solid/wireframe frames (before simulation, mid-fall, frozen; front / side / back / under-skirt; wireframe of the hem and pinned ring). Otherwise verify these views numerically and do not render or screenshot.
 
 The helper `penetrating_verts()` in `structure-and-clipping-playbook.md` works for any closed collider (cone, capsule body). For on-body collision, run it against each collision body.
 
@@ -113,7 +113,7 @@ The helper `penetrating_verts()` in `structure-and-clipping-playbook.md` works f
 ## 6. How it plugs into the score-gated loop
 
 - Route is declared on the route card **before** coding ("cloth simulation: cone collider → annulus → pin → cloth → freeze → refine" or "direct mesh: ring loft with designed folds"). No silent shortcut to a cone; if the route changes, log why and restate it.
-- Cloth rounds follow the same hard rules: no renders, one change set per round, script is the source of truth, evidence pack per round, log every round.
+- Cloth rounds follow the same hard rules: no renders or screenshots unless the human asks, one change set per round, script is the source of truth, data-only evidence pack per round, log every round.
 - Parameter tuning is evidence-driven: change one setting at a time, record it, state the expected direction (e.g. "bending 0.4 → 0.25 to increase fold count; expect folds 8 → 14, penetration remains 0"). If the same defect survives two rounds or folds stay wrong, stop nudging numbers — change the setup (segments, pattern slack, cone profile, pin ring) and search a reference technique.
 - Scoring: cloth candidates are scored on the same rubric. Shortcut defects (cone used as the garment; collider/modifier left; penetration undeclared; no params) cap the round at ≤ 6 as in `SKILL.md`.
 - Subjective boundary: objective proxies (penetration, symmetry, fold count, hem/waist band, strain, budget) are checked by the loop; "do these folds look good on this character", "is this the right hem curve", "does this topology help subdivision" are recorded as open human checks and listed in the ≥ 8 stop report. The loop does not stop below 8 for taste, and does not claim taste is approved.
@@ -131,7 +131,7 @@ The helper `penetrating_verts()` in `structure-and-clipping-playbook.md` works f
 4) 添加 Cloth（quality 10、bending_stiffness 0.3–0.5、开自碰撞），逐帧播放布料模拟，让面片自然垂落到圆锥上；
 5) 在裙摆形状最好的帧冻结：复制评估后的网格、转成普通网格、删除布料修改器；
 6) 删除临时圆锥和源面片，清理重复顶点/法线，局部修整不好看的褶皱，加厚度/细分，检查裙摆是否穿进圆锥；
-7) Python 负责创建和逐帧跑模拟（headless 也逐帧 frame_set），MCP/视口负责看线框/实体截图、调参数和查穿模；
+7) Python 负责创建和逐帧跑模拟（headless 也逐帧 frame_set），MCP/视口负责调参数和用数据查穿模（线框/实体截图只在人工要求时做）；
 8) 交付时必须是普通网格，不允许保留 Cloth 修改器或临时圆锥。
 ```
 
@@ -140,8 +140,9 @@ The helper `penetrating_verts()` in `structure-and-clipping-playbook.md` works f
 ```text
 每轮布料修改后必须报告：本轮改了哪个参数（旧值→新值、预期变化）、当前完整参数表、
 冻结帧号、钉固组顶点数与权重、穿透圆锥的顶点数、腰围/裙摆半径与比值、褶皱数量、
-左右对称偏差、最大拉伸比、冻结后三角面数与材质数、模拟前/中/冻结三个状态的实体帧和线框截图（前/侧/背/裙底），
+左右对称偏差、最大拉伸比、冻结后三角面数与材质数，
 以及所用 Blender 版本和脚本哈希。没有这些数据不得宣布完成。
+默认不渲染、不截图；模拟前/中/冻结的实体帧和线框截图（前/侧/背/裙底）只在人工明确要求出图时才做。
 ```
 
 ### 7.3 When cloth is the wrong route

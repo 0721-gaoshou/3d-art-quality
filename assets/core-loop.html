@@ -111,8 +111,8 @@
 
 <header>
   <div class="kicker">3d-art-quality · 核心编排</div>
-  <h1 class="serif">建模不渲染 → 打分迭代 → <em>完工全力渲染</em></h1>
-  <p>先定路线（路线卡）再建模；建模阶段不渲染，每次修改都守硬规则并交证据包；七项打分，不到 8 分自动「建议 + 搜索 → 路线卡随行的下一轮提示词」循环；达到 8 分停止；工程完工后单独输出全力渲染提示词。</p>
+  <h1 class="serif">建模不渲染 → 打分迭代 → <em>人工要求才渲染</em></h1>
+  <p>先定路线（路线卡）再建模；建模阶段不渲染、不截图，每次修改都守硬规则并交数据证据包；七项打分，不到 8 分自动「建议 + 搜索 → 路线卡随行的下一轮提示词」循环；达到 8 分停止，不自动渲染；只有人工明确要求渲染时，才单独输出并执行全力渲染提示词。</p>
 </header>
 
 <!-- 左：建模循环 -->
@@ -130,9 +130,9 @@
 
   <div class="card s1">
     <div class="num">1</div>
-    <h3>建模<span class="note">本阶段不渲染 · 路线不得偷偷降级</span></h3>
-    <p>每次修改守硬规则：不改捷径、只改生成脚本、证据包齐。</p>
-    <div class="chips"><span class="chip">面数 · 边界</span><span class="chip">穿模 · 重叠</span><span class="chip">法线 · UV</span><span class="chip">材质槽</span><span class="chip">线框 · 实体截图</span></div>
+    <h3>建模<span class="note">每轮不渲染不截图 · 路线不得偷偷降级</span></h3>
+    <p>每次修改守硬规则：不改捷径、只改生成脚本、数据证据包齐。</p>
+    <div class="chips"><span class="chip">面数 · 边界</span><span class="chip">穿模 · 重叠</span><span class="chip">法线 · UV</span><span class="chip">材质槽</span><span class="chip">断言 · 数值</span></div>
   </div>
 
   <div class="card s2">
@@ -159,7 +159,7 @@
     <span class="tag cool">8 分及以上</span>
     <h3>停止循环</h3>
     <div class="big serif">8+</div>
-    <p>等待下一轮需求</p>
+    <p>等待下一轮需求 · 不自动渲染</p>
   </div>
 
   <svg class="wires" width="900" height="848" viewBox="0 0 900 848">
@@ -184,9 +184,9 @@
 <!-- 右：完工后 -->
 <div class="panel render">
   <div class="head">
-    <div class="kicker" style="color:var(--coral-deep)">第二阶段 · 完工后</div>
+    <div class="kicker" style="color:var(--coral-deep)">第二阶段 · 人工要求渲染时</div>
     <h2 class="serif">全力渲染提示词</h2>
-    <div class="sub">建模完成后单独输出，按工程定制。</div>
+    <div class="sub">只有人工明确要求出图/渲染时才进入，按工程定制。</div>
   </div>
 
   <div class="rcard prompt">
@@ -212,10 +212,10 @@
     <div class="row"><div class="k">验收</div><div class="v">对照参考图检查可见效果，再交付</div></div>
   </div>
 
-  <div class="rfoot">渲染是独立阶段：建模循环里不渲染、不悄悄切到渲染；完工后把提示词交给渲染阶段执行。</div>
+  <div class="rfoot">渲染是独立阶段：建模循环里不渲染、不截图，完工后也不自动渲染；只有人工明确要求时才把提示词交给渲染阶段执行。</div>
 </div>
 
-<footer><b>3d-art-quality</b> · 核心编排 · 建模不渲染，8 分过关，完工全力渲染</footer>
+<footer><b>3d-art-quality</b> · 核心编排 · 建模不渲染，8 分过关，人工要求才渲染</footer>
 
 </body>
 </html>

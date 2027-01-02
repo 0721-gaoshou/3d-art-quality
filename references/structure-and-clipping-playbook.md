@@ -94,9 +94,9 @@ Required cleanup before scoring/export:
 - report: total vertices, total triangles (and tri count per object), material count, duplicate-vertex count, overlapping-face count, `.blend` file size.
 - Version split when needed: **dev** (all parts separate) → **game** (merge what never moves) → **export** (cleaned, stats reported). The exported asset must be re-checked after merging and again after export in the target engine (scale, normals, culling, collisions), not only in `.blend`.
 
-## 6. Evidence pack and bpy helpers (render-free)
+## 6. Evidence pack and bpy helpers (data-only, render-free)
 
-Required per round (see `SKILL.md` evidence pack): object list/hierarchy, per-object tri counts, totals, material count, duplicate vertices, overlapping faces, normals, bounds, clipping report, intentional insertions table, wireframe + back + interior + solid captures, `.blend` size.
+Required per round (see `SKILL.md` evidence pack): object list/hierarchy, per-object tri counts, totals, material count, duplicate vertices, overlapping faces, normals, bounds, clipping report, intentional insertions table, `.blend` size. Renders and screenshots (wireframe/back/interior/solid captures) are not part of the per-round pack — produce them only when the human explicitly asks; otherwise verify those views numerically (rays through openings, bounds, normals, BVH overlaps).
 
 Minimal helpers (verify against the running Blender; keep them in `assertions.py`):
 
@@ -165,10 +165,10 @@ def duplicate_verts(me, tol=1e-5):
 ## 7. Python and MCP / viewport roles
 
 - **Python (bpy, headless)** — create from the dimension table, batch, repeat runs, assert, export, keep the generator reproducible.
-- **MCP / viewport agent** — read the current scene, list objects, inspect wireframe, select specific parts, check back/interior, capture screenshots, discover clipping, then adjust.
+- **MCP / viewport agent** — read the current scene, list objects, inspect wireframe, select specific parts, check back/interior, discover clipping, then adjust (capture screenshots only when the human asks for them).
 - Neither changes the plan: if the plan is "one Cube house", both give a Cube; MCP only makes problems easier to see.
 - Every accepted interactive fix goes back into the Python generator (or is recorded as a patch), so the next loop round starts from the script, not from a hand-edited `.blend`.
-- A headless-only setup emulates the MCP half with viewport captures plus the numeric checks above.
+- A headless-only setup emulates the MCP half with the numeric checks above (viewport captures only when the human asks for them).
 - `bpy.ops` often depend on selection/UI state; prefer data APIs (`bpy.data`, `bmesh`, `from_pydata`) for generation. Deciding *where* a loop cut, bevel or support edge belongs is modeling judgement — put it in the route card and the unit table, do not expect the script or MCP to invent it.
 
 ## 8. Reusable prompt snippets (Chinese)
@@ -192,7 +192,7 @@ def duplicate_verts(me, tol=1e-5):
 所有部件必须按照尺寸计算位置，不能随意摆放。门窗位置必须真正留空，禁止把完整墙体贴在门窗后面。
 门框和窗框可以少量插入墙体以避免缝隙，但不能穿过墙体；禁止两个部件大面积交叉。
 完成后检查重叠面、重复顶点、重合面和法线方向；倒角宽度不能导致部件互相穿插（先对齐、留洞、查穿模，再加小倒角，最后细分）。
-必须提供正面、背面、内部和线框图；如果发现穿模，必须重新调整位置或重新拆分墙体，不能直接宣布完成。
+必须用数据验证正面、背面、内部和线框（包围盒、射线、法线、穿模报告）；默认不渲染、不截图，截图/渲染只在人工要求时做；如果发现穿模，必须重新调整位置或重新拆分墙体，不能直接宣布完成。
 最后说明哪些位置故意保留了少量插入，插入距离是多少。
 ```
 
@@ -201,7 +201,7 @@ def duplicate_verts(me, tol=1e-5):
 ```text
 每次修改后重新输出：物体列表与层级、每个物体面数、总顶点数、总三角面数、材质数量、
 穿模位置、重叠面数量、重复顶点数量、是否有重合面、每个部件的位置与尺寸、哪些地方故意插入及距离、
-.blend 文件大小、线框图和内部/背面截图。
+.blend 文件大小（纯数据证据；默认不渲染、不截图，截图/渲染只在人工要求时做）。
 如果只说“已经完成”而不给这些数据，视为未完成。
 以下情况不得宣布完成，必须继续拆分/重做：前墙仍是一个完整物体；门仍只是一块木板；窗户仍只是一个平面；
 模型内部无法进入；线框显示大量重叠面；为了完成任务把所有部件合并成一个物体。

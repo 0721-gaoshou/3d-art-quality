@@ -4,17 +4,19 @@ Optional deep dive for `SKILL.md`. Read this when building a character from turn
 
 Distilled from `grapeot/gpt_3d_skill` (no license file found; ideas only, no text/code copied) and `arjun988/blender-skills` (MIT).
 
+> Render steps in this file (orthographic panels, repaint source renders, multi-angle render reviews) run only when the human explicitly asks for renders or when a render is the requested input for a repainted texture. The default modeling loop stays render-free.
+
 ## 1. Measure the sheet before modeling
 
 - Find the sheet scale from two landmarks: top of head/headwear and ground line. Mask out titles, labels and borders first; a naive bounding-box scan picks them up and mis-scales every later comparison.
-- Render orthographic panels at the sheet's own scale so a render and its reference crop overlay pixel for pixel.
+- When renders are requested, render orthographic panels at the sheet's own scale so a render and its reference crop overlay pixel for pixel; otherwise compare measured rows/ratios numerically.
 - Measure width per image row and list separate horizontal runs (torso, arms, legs) per row. Fit arm abduction, forearm angle, wrist position, stance width, crotch height, torso depth and head height numerically before detail work.
 - Record visible features vs inferred features (soles, palms, back of cap, hidden pockets) in a source manifest. The sheet is the authority for identity, proportions, colours and garment structure.
 
 ## 2. Split by part, share one yardstick
 
 - Refactor the generator into part modules first: head, upper body, arms/hands, lower body, plus an assembler with a `--parts` switch.
-- Prove the refactor is a no-op with a pixel-diff of the same renders.
+- Prove the refactor is a no-op with a pixel-diff of the same renders (when renders are requested) or identical numeric measurements/checksums.
 - Give each part owner the same brief: sheets, review tooling, house style, unique name prefixes, minimum iteration count, and multi-angle checks every iteration.
 - Each owner reports cross-part requests instead of editing another owner's files. The integrator relays contracts (for example, neck radius inside the collar) and fixes seams between owners.
 
@@ -38,7 +40,7 @@ For painted faces:
 
 ## 4. Multi-angle review
 
-- Check the face, hair and headwear close up from front, the sheet's 3/4, full side, below and behind after every head change.
+- When the human asks for render reviews, check the face, hair and headwear close up from front, the sheet's 3/4, full side, below and behind after every head change; otherwise verify bounds/landmarks numerically.
 - Check the silhouette in front view and strand grouping in side view; side tufts that flare horizontally read as wings, many thin strands read as dreadlocks, short tufts tucked under a cap read as a bowl.
 - A flat brim seen at eye level vanishes; give it downward curvature across its width.
 - Disable cast shadows for a clean toon read; tuck torso tops inside the neck to avoid an outline ring at the collar.
